@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: game-{{ .Release.Name }}
+  labels:
+    arcade/game: {{ .Release.Name }}
+spec:
+  selector:
+    arcade/game: {{ .Release.Name }}
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+      protocol: TCP

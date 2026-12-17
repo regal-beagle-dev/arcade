@@ -1,0 +1,4 @@
+apiVersion: v2
+name: game
+description: Game, served at /play/<release name>/
+version: 1.0.0

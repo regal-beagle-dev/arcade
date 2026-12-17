@@ -1,0 +1,46 @@
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: game-{{ .Release.Name }}
+  labels:
+    arcade/game: {{ .Release.Name }}
+# Kubernetes fills in group, kind, weight and statusCode when they are missing, and
+# Argo CD then sees a difference that never settles. So they are all written out.
+spec:
+  parentRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: traefik-gateway
+      namespace: kube-system
+  hostnames:
+    - {{ .Values.host }}
+  rules:
+    # Without the trailing slash, a game's relative links would miss its folder.
+    - matches:
+        - path:
+            type: Exact
+            value: /play/{{ .Release.Name }}
+      filters:
+        - type: RequestRedirect
+          requestRedirect:
+            scheme: https
+            statusCode: 302
+            path:
+              type: ReplaceFullPath
+              replaceFullPath: /play/{{ .Release.Name }}/
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /play/{{ .Release.Name }}/
+      filters:
+        - type: URLRewrite
+          urlRewrite:
+            path:
+              type: ReplacePrefixMatch
+              replacePrefixMatch: /
+      backendRefs:
+        - group: ""
+          kind: Service
+          name: game-{{ .Release.Name }}
+          port: 80
+          weight: 1

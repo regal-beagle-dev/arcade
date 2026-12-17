@@ -1,0 +1,21 @@
+name: check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  games:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Render every game
+        run: |
+          for game in deploy/games/*/; do
+            name=$(basename "$game")
+            echo "::group::$name"
+            helm lint charts/game --strict -f "$game/values.yaml"
+            helm template "$name" charts/game --namespace arcade -f "$game/values.yaml"
+            echo "::endgroup::"
+          done

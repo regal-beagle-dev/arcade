@@ -1,0 +1,6 @@
+# Each game sets its image in deploy/games/<name>/values.yaml.
+image:
+  repository: ""
+  tag: ""
+
+host: arcade.regalbeagle.dev
