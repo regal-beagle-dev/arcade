@@ -16,20 +16,51 @@ pull request. If something isn't here, it hasn't been decided: ask.
 - **All games share one address.** Signing in once covers every game. A game can therefore act
   as the player, so only games we wrote go here.
 
+- **Not every game teaches.** Math comes first, other subjects can follow, and a game can be just
+  for fun. Such a game reports that it was played and how it ended.
+
 ## Players
 
 - **A player is a nickname and an avatar** 
-- **A parent signs in once per device, then a player picks themselves and enters a PIN.** A
-  four-digit PIN is only safe behind the parent's sign-in, so it never stands alone.
+- **Players belong to a group, not a family.** A group is whoever plays together.
+- **A player picks themselves, with no password or PIN, while the arcade is home-only.** Every
+  pick is recorded as a session, so it's always clear who played. Signing in comes back before
+  the arcade can be reached from outside.
 - **An avatar is saved as a list of parts and colors, not a picture.** -> Designs to be done later, as this might be fun for the kids.
 
 ## Results
 
 - **A result records each question, the answer picked, whether it was right and how long it
   took.** The wrong answer shows what a player is mixing up, which a score alone does not.
+- **A game reports as it goes, in one format shared by every game.** Closing the tab halfway
+  still leaves a record, and two games can be compared.
+- **A game never waits for the API.** Everything is stored on the device first and sent when it
+  can be, so a lost connection doesn't lose a kid's results.
+- **Nothing is deleted from a device until the API has it, and nothing the API receives is
+  thrown away.** An event it can't read is set aside with the reason, not rejected.
+- **Missing data is flagged, not guessed.** Events in a run are numbered, so a gap marks the run
+  incomplete.
+- **Every save is kept.** The newest wins without asking, and an older one can be put back.
+- **Late data goes to whoever was playing.** Computers are shared, so a different player may be
+  signed in by the time it is sent.
+- **One shared script does the measuring.** Games don't keep their own time or count their own
+  tries, or no two would agree.
+- **Percent correct counts first tries only, and speed is the middle time, not the average.**
+- **Leaderboards are for fun, not a priority, and stay within the group.** A report shows how a player is doing;
+  a leaderboard doesn't have to.
+- **Results are kept forever.**
 - Metrics and tracking must be consistently measured and recorded. Lots of data. Lots of understanding. Time...xyz...etc
 
 ## Projects
+
+- **Every id is a type prefix and random letters, like Stripe's: `plr_2EPRDw3pe1X3GnxBfUpHgo30`.**
+  An id says what it points at, and a device can make its own while offline.
+- **Every event traces back through its run and session to a device and a player.** Then any
+  number can be followed to where it came from.
+- **Multiplayer runs on the home network, and every player still records their own run.** A
+  room links the runs of one match. It's designed on its own page before it's built.
+- **The device stores data in IndexedDB, the browser's own database.** It only adds records and
+  removes sent ones, which doesn't need SQLite.
 
 - **The contract comes before the code.** Projects agree through `docs/api.md` and never by
   reading each other's source.
