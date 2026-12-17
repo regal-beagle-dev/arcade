@@ -24,3 +24,12 @@ image:
 
 Deleting the folder takes the game down. Dependabot opens a pull request when a game
 releases a new version.
+
+## What the lab provides
+
+[the-place-lab](https://github.com/regal-beagle-dev/the-place-lab) sets these up, and nothing
+here creates or changes them:
+
+- the `arcade` namespace
+- a Secret named `conduit`, holding `database-password` and `secret-key`
+
