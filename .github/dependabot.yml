@@ -3,8 +3,13 @@ updates:
   - package-ecosystem: docker
     directories:
       - /deploy/games/*
+      - /deploy/database
     schedule:
       interval: weekly
+    ignore:
+      # A new Postgres major version needs a dump and restore; that is done by hand.
+      - dependency-name: postgres
+        update-types: [version-update:semver-major]
 
   - package-ecosystem: github-actions
     directory: /

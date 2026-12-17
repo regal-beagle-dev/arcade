@@ -1,0 +1,67 @@
+# Every night, a dump lands in the node's /var/backups/arcade, which the lab sends
+# off-site. The cluster itself holds no off-site credentials.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: database-backup
+  labels:
+    arcade/part: database-backup
+spec:
+  schedule: "0 3 * * *"
+  timeZone: America/Chicago
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      template:
+        metadata:
+          labels:
+            arcade/part: database-backup
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          securityContext:
+            runAsUser: 70
+            runAsGroup: 70
+            runAsNonRoot: true
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: dump
+              image: postgres:18.7-alpine
+              env:
+                - name: PGHOST
+                  value: database
+                - name: PGUSER
+                  value: conduit
+                - name: PGDATABASE
+                  value: conduit
+                - name: PGPASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      name: conduit
+                      key: database-password
+              # A dump appears under its final name only once it is whole. Two weeks stay
+              # here; the lab keeps the history.
+              command: [/bin/sh, -c]
+              args:
+                - |
+                  set -eu
+                  name="conduit-`date -u +%Y-%m-%dT%H%MZ`.dump"
+                  pg_dump --format=custom --file="/backups/$name.partial"
+                  mv "/backups/$name.partial" "/backups/$name"
+                  find /backups -name 'conduit-*.dump' -mtime +14 -delete
+              securityContext:
+                allowPrivilegeEscalation: false
+                capabilities:
+                  drop: [ALL]
+              volumeMounts:
+                - name: backups
+                  mountPath: /backups
+          volumes:
+            - name: backups
+              hostPath:
+                path: /var/backups/arcade
+                type: Directory

@@ -32,4 +32,6 @@ here creates or changes them:
 
 - the `arcade` namespace
 - a Secret named `conduit`, holding `database-password` and `secret-key`
+- a folder on the node, `/var/backups/arcade`, writable by user 70, that it sends off-site
+  every night
 

@@ -51,6 +51,15 @@ pull request. If something isn't here, it hasn't been decided: ask.
 - **Results are kept forever.**
 - Metrics and tracking must be consistently measured and recorded. Lots of data. Lots of understanding. Time...xyz...etc
 
+## Data
+
+- **One Postgres in the cluster, dumped every night to the node, and sent off-site by the lab.**
+  The cluster never holds off-site credentials, so a break-in there can't reach the backups.
+- **Argo CD never deletes the database.** Results are kept forever, so removing it is a job for
+  a person.
+- **A new Postgres major version is a deliberate upgrade**, through a dump and a restore, never
+  an automatic pull request.
+
 ## Projects
 
 - **Every id is a type prefix and random letters, like Stripe's: `plr_2EPRDw3pe1X3GnxBfUpHgo30`.**

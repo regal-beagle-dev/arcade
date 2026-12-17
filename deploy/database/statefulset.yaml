@@ -1,0 +1,76 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: database
+  labels:
+    arcade/part: database
+  annotations:
+    # Results are kept forever, so Argo CD never removes the database on its own.
+    argocd.argoproj.io/sync-options: Prune=false,Delete=false
+spec:
+  serviceName: database
+  replicas: 1
+  selector:
+    matchLabels:
+      arcade/part: database
+  template:
+    metadata:
+      labels:
+        arcade/part: database
+    spec:
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 60
+      securityContext:
+        runAsUser: 70
+        runAsGroup: 70
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: postgres
+          image: postgres:18.7-alpine
+          env:
+            - name: POSTGRES_USER
+              value: conduit
+            - name: POSTGRES_DB
+              value: conduit
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: conduit
+                  key: database-password
+          ports:
+            - name: postgres
+              containerPort: 5432
+              protocol: TCP
+          readinessProbe:
+            exec:
+              command: [pg_isready, --username=conduit, --dbname=conduit]
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              memory: 512Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/postgresql
+  # Written out in full: Kubernetes fills in these fields, and Argo CD would otherwise
+  # report a difference that never settles.
+  volumeClaimTemplates:
+    - apiVersion: v1
+      kind: PersistentVolumeClaim
+      metadata:
+        name: data
+      spec:
+        accessModes: [ReadWriteOnce]
+        storageClassName: local-path
+        volumeMode: Filesystem
+        resources:
+          requests:
+            storage: 10Gi

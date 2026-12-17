@@ -1,0 +1,23 @@
+# Only conduit and the nightly dump reach the database, and the database reaches nothing.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: database
+  labels:
+    arcade/part: database
+spec:
+  podSelector:
+    matchLabels:
+      arcade/part: database
+  policyTypes: [Ingress, Egress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              arcade/part: conduit
+        - podSelector:
+            matchLabels:
+              arcade/part: database-backup
+      ports:
+        - port: 5432
+          protocol: TCP
