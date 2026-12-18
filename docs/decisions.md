@@ -53,9 +53,13 @@ pull request. If something isn't here, it hasn't been decided: ask.
 
 ## Data
 
-- **One Postgres in the cluster, dumped every night to the node, and sent off-site by the lab.**
-  The cluster never holds off-site credentials, so a break-in there can't reach the backups.
-- **Argo CD never deletes the database.** Results are kept forever, so removing it is a job for
+- **conduit owns the arcade's data, in its own database, `conduit-db`.** Every other part asks
+  conduit through the contract and never opens the database. A service that someday needs its
+  own data gets its own database, named after it.
+- **Each service is one Argo CD app, named after it, holding the service and its data.**
+- **`conduit-db` is dumped every night to the node and sent off-site by the lab.** The cluster
+  never holds off-site credentials, so a break-in there can't reach the backups.
+- **Argo CD never deletes `conduit-db`.** Results are kept forever, so removing it is a job for
   a person.
 - **A new Postgres major version is a deliberate upgrade**, through a dump and a restore, never
   an automatic pull request.

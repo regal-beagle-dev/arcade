@@ -1,12 +1,12 @@
 apiVersion: v1
 kind: Service
 metadata:
-  name: database
+  name: conduit-db
   labels:
-    arcade/part: database
+    arcade/part: conduit-db
 spec:
   selector:
-    arcade/part: database
+    arcade/part: conduit-db
   ports:
     - name: postgres
       port: 5432

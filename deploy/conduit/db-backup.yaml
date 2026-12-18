@@ -3,9 +3,9 @@
 apiVersion: batch/v1
 kind: CronJob
 metadata:
-  name: database-backup
+  name: conduit-db-backup
   labels:
-    arcade/part: database-backup
+    arcade/part: conduit-db-backup
 spec:
   schedule: "0 3 * * *"
   timeZone: America/Chicago
@@ -18,7 +18,7 @@ spec:
       template:
         metadata:
           labels:
-            arcade/part: database-backup
+            arcade/part: conduit-db-backup
         spec:
           restartPolicy: Never
           automountServiceAccountToken: false
@@ -33,7 +33,7 @@ spec:
               image: postgres:18.7-alpine
               env:
                 - name: PGHOST
-                  value: database
+                  value: conduit-db
                 - name: PGUSER
                   value: conduit
                 - name: PGDATABASE

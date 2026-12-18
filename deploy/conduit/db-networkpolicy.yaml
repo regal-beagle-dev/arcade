@@ -1,14 +1,14 @@
-# Only conduit and the nightly dump reach the database, and the database reaches nothing.
+# Only conduit and its nightly dump reach conduit-db, and conduit-db reaches nothing.
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
-  name: database
+  name: conduit-db
   labels:
-    arcade/part: database
+    arcade/part: conduit-db
 spec:
   podSelector:
     matchLabels:
-      arcade/part: database
+      arcade/part: conduit-db
   policyTypes: [Ingress, Egress]
   ingress:
     - from:
@@ -17,7 +17,7 @@ spec:
               arcade/part: conduit
         - podSelector:
             matchLabels:
-              arcade/part: database-backup
+              arcade/part: conduit-db-backup
       ports:
         - port: 5432
           protocol: TCP

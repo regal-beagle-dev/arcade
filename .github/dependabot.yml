@@ -3,7 +3,7 @@ updates:
   - package-ecosystem: docker
     directories:
       - /deploy/games/*
-      - /deploy/database
+      - /deploy/conduit
     schedule:
       interval: weekly
     ignore:

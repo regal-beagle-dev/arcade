@@ -1,22 +1,22 @@
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
-  name: database
+  name: conduit-db
   labels:
-    arcade/part: database
+    arcade/part: conduit-db
   annotations:
     # Results are kept forever, so Argo CD never removes the database on its own.
     argocd.argoproj.io/sync-options: Prune=false,Delete=false
 spec:
-  serviceName: database
+  serviceName: conduit-db
   replicas: 1
   selector:
     matchLabels:
-      arcade/part: database
+      arcade/part: conduit-db
   template:
     metadata:
       labels:
-        arcade/part: database
+        arcade/part: conduit-db
     spec:
       automountServiceAccountToken: false
       terminationGracePeriodSeconds: 60
