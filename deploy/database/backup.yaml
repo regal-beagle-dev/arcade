@@ -49,6 +49,11 @@ spec:
               args:
                 - |
                   set -eu
+                  # A brand-new pod can be refused for its first moments, so wait up to 30s.
+                  for try in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15; do
+                    pg_isready --quiet && break
+                    sleep 2
+                  done
                   name="conduit-`date -u +%Y-%m-%dT%H%MZ`.dump"
                   pg_dump --format=custom --file="/backups/$name.partial"
                   mv "/backups/$name.partial" "/backups/$name"

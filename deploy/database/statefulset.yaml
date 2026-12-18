@@ -29,9 +29,6 @@ spec:
       containers:
         - name: postgres
           image: postgres:18.7-alpine
-          # Postgres 18's I/O workers hung every connection here at its first login,
-          # so reads go straight to disk, as before 18.
-          args: [postgres, -c, io_method=sync]
           env:
             - name: POSTGRES_USER
               value: conduit
