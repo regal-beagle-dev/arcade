@@ -14,8 +14,21 @@ spec:
       namespace: kube-system
   hostnames:
     - arcade.regalbeagle.dev
-  # Passed through as they are: conduit answers at these same paths.
   rules:
+    # People type the admin page's address, often without the trailing slash.
+    - matches:
+        - path:
+            type: Exact
+            value: /admin
+      filters:
+        - type: RequestRedirect
+          requestRedirect:
+            scheme: https
+            statusCode: 302
+            path:
+              type: ReplaceFullPath
+              replaceFullPath: /admin/
+    # Passed through as they are: conduit answers at these same paths.
     - matches:
         - path:
             type: PathPrefix
