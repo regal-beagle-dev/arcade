@@ -43,8 +43,14 @@ same way.
 ```js
 const { jamma } = await import('/jamma.js').catch(() => ({}));
 
+// The main menu: who is playing?
+const players = await jamma?.players(); // [{ id, nickname, avatar, timeZone }, ...]
+await jamma?.pick(players[0].id);       // plays as them, in a new session
+jamma?.onIdle(showMainMenu);            // called after 30 minutes with no input
+jamma?.stop();                          // the game's Stop button
+
 const player = await jamma?.player();   // { id, nickname, avatar, timeZone }, or null
-const save = await jamma?.load();       // whatever this game last saved, or null
+const save = await jamma?.load();       // this player's save in this game, or null
 jamma?.save({ chapter: 'bridge' });
 
 const run = jamma?.start({ version: 'v1.0.1' });
@@ -67,6 +73,22 @@ Use only what fits. A game just for fun calls `start` and `finish`, and can skip
 
 **A game never waits.** Every call returns at once, and if `/jamma.js` doesn't load, the game
 plays on without it.
+
+### The main menu
+
+Every game opens on "who is playing". The menu lists `jamma.players()`, and picking one calls
+`jamma.pick(player)`, which starts a new session for that player. The menu then offers "start
+new", and "continue" when `jamma.load()` returns a save. "Start new" needs no call: the game
+begins fresh, and its next `save` becomes the current one.
+
+The session ends, and the game shows its menu again, in two ways:
+
+- **Stop.** The game's own Stop button calls `jamma.stop()`.
+- **Going idle.** After 30 minutes with no key press, click or tap, `jamma` ends the session
+  itself and calls the function the game gave `jamma.onIdle`.
+
+`jamma.players()` answers from the device's copy when there is no connection, so a kid can
+still pick themselves offline. Without `jamma`, a game skips the menu and plays as nobody.
 
 ### Keeping the data safe
 
@@ -96,7 +118,7 @@ waiting room, not a store.
   no zone is UTC, and one in the future is stored as the moment it arrived.
 - A cookie says which device this is and who is playing now. `PUT /devices/<device>` hands it
   out, and it lasts 30 days, renewed whenever the device joins or a player is picked. The
-  browser sends it by itself, so a game never says who is playing.
+  browser sends it by itself, so after the pick no call has to say who is playing.
 - The cookie is `HttpOnly`, `Secure` and `SameSite=Strict`, and the API refuses a write whose
   `Origin` is not the arcade, or that has no `Origin` at all.
 - A call can name any player or device in the group, and nothing of anyone else's.
@@ -152,7 +174,9 @@ letters, digits and hyphens, up to 63 characters. The API keeps no list of games
 ```
 
 The API keeps a player picked on a device until they stop or someone else picks themselves.
-Ending a session after 30 quiet minutes is jamma's job, and the next play starts a new one.
+`jamma.pick` sends `PUT /profile`, or, when it picked offline, this call once it is back online.
+`jamma.stop`, and 30 minutes with no input, send `DELETE /profile`, and the next pick starts a
+new session.
 
 ### Runs
 
