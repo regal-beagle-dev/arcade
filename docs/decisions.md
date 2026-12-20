@@ -21,11 +21,14 @@ pull request. If something isn't here, it hasn't been decided: ask.
 
 ## Players
 
-- **A player is a nickname and an avatar** 
+- **A player is a nickname, an avatar and a time zone.** The time zone decides when their day
+  starts in reports and leaderboards.
 - **Players belong to a group, not a family.** A group is whoever plays together.
 - **A player picks themselves, with no password or PIN, while the arcade is home-only.** Every
   pick is recorded as a session, so it's always clear who played. Signing in comes back before
   the arcade can be reached from outside.
+- **Grown-ups are users, and being an admin is a box on a user.** Only an admin signs in to the
+  admin page. A grown-up may be a player one day too.
 - **An avatar is saved as a list of parts and colors, not a picture.** -> Designs to be done later, as this might be fun for the kids.
 
 ## Results
@@ -41,6 +44,7 @@ pull request. If something isn't here, it hasn't been decided: ask.
 - **Missing data is flagged, not guessed.** Events in a run are numbered, so a gap marks the run
   incomplete.
 - **Every save is kept.** The newest wins without asking, and an older one can be put back.
+  Putting one back isn't built yet; the admin page shows every version until it is.
 - **Late data goes to whoever was playing.** Computers are shared, so a different player may be
   signed in by the time it is sent.
 - **One shared script does the measuring.** Games don't keep their own time or count their own
@@ -57,6 +61,8 @@ pull request. If something isn't here, it hasn't been decided: ask.
   conduit through the contract and never opens the database. A service that someday needs its
   own data gets its own database, named after it.
 - **Each service is one Argo CD app, named after it, holding the service and its data.**
+- **conduit runs as one copy, and a new version stops the old one before it starts.** Each
+  version upgrades the database as it starts, and two copies doing that at once would clash.
 - **`conduit-db` is dumped every night to the node and sent off-site by the lab.** The cluster
   never holds off-site credentials, so a break-in there can't reach the backups.
 - **Argo CD never deletes `conduit-db`.** Results are kept forever, so removing it is a job for

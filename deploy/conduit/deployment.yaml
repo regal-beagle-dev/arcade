@@ -1,0 +1,94 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: conduit
+  labels:
+    arcade/part: conduit
+spec:
+  replicas: 1
+  # A new version upgrades the database as it starts, so the old one stops first.
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      arcade/part: conduit
+  template:
+    metadata:
+      labels:
+        arcade/part: conduit
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsUser: 10001
+        runAsGroup: 10001
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      # conduit doesn't retry its first connection, and a brand-new pod can be refused
+      # for its first moments.
+      initContainers:
+        - name: wait-for-db
+          image: postgres:18.7-alpine
+          command: [/bin/sh, -c]
+          args:
+            - until pg_isready --quiet --host=conduit-db --username=conduit; do sleep 2; done
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              memory: 64Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+      containers:
+        - name: conduit
+          image: ghcr.io/regal-beagle-dev/conduit:v1.0.0
+          env:
+            - name: DATABASE_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: conduit
+                  key: database-password
+            # Kubernetes fills in the password from the line above, as it is.
+            - name: DATABASE_URL
+              value: postgres://conduit:$(DATABASE_PASSWORD)@conduit-db:5432/conduit
+            - name: DJANGO_SECRET_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: conduit
+                  key: secret-key
+            - name: DJANGO_ALLOWED_HOSTS
+              value: arcade.regalbeagle.dev
+            - name: ARCADE_ORIGIN
+              value: https://arcade.regalbeagle.dev
+            - name: FIRST_ADMIN_USERNAME
+              value: papa
+            - name: FIRST_ADMIN_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: conduit
+                  key: first-admin-password
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 5
+          resources:
+            requests:
+              cpu: 50m
+              memory: 256Mi
+            limits:
+              memory: 512Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]

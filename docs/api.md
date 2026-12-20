@@ -5,6 +5,8 @@ builds the calls on this page, and `lobby` builds `jamma`, the script games use 
 served at `/jamma.js`. Change this page first, then the code.
 
 Everything lives at `https://arcade.regalbeagle.dev/api/v1/`, the same address as the games.
+conduit also describes itself, from its own code, at `/api/v1/openapi.json`, with a page for
+reading it at `/api/v1/docs`. Where the two differ, this page says what should happen.
 
 ## Identifiers
 
@@ -16,7 +18,7 @@ itself, so it can work with no connection.
 | Prefix | What it is | Made by |
 |---|---|---|
 | `grp_` | A group: its players and devices | API |
-| `usr_` | An adult who runs the group from the admin page | API |
+| `usr_` | Someone who signs in to the admin page | API |
 | `plr_` | A player | API |
 | `dev_` | A device: one browser on one computer, made the first time it opens the arcade | Device |
 | `ses_` | A session: one player on one device, from picking themselves until they stop | Device |
@@ -41,7 +43,7 @@ same way.
 ```js
 const { jamma } = await import('/jamma.js').catch(() => ({}));
 
-const player = await jamma?.player();   // { id, nickname, avatar }, or null
+const player = await jamma?.player();   // { id, nickname, avatar, timeZone }, or null
 const save = await jamma?.load();       // whatever this game last saved, or null
 jamma?.save({ chapter: 'bridge' });
 
@@ -78,7 +80,7 @@ plays on without it.
    game it was.
 5. **Missing pieces show.** Events in a run are numbered, so the API can tell when one never
    arrived and mark the run incomplete, not quietly count it as whole.
-6. **Never thrown away.** The API stores an event it can't read in a set-aside pile with the
+6. **Never thrown away.** The API keeps an event it can't take in a set-aside pile with the
    reason, and accepts the rest.
 7. **A way out.** The lobby can download whatever a device hasn't sent yet as a file, for a
    computer that can't reconnect.
@@ -90,37 +92,51 @@ waiting room, not a store.
 ## Rules for every call
 
 - Requests and responses are JSON. Times are UTC, like `2026-12-17T18:30:00Z`.
-- A cookie says which device this is and who is playing now. The browser sends it by itself, so
-  a game never says who is playing.
+- The API reads any ISO 8601 time, with or without a fraction of a second or a zone. One with
+  no zone is UTC, and one in the future is stored as the moment it arrived.
+- A cookie says which device this is and who is playing now. `PUT /devices/<device>` hands it
+  out, and it lasts 30 days, renewed whenever the device joins or a player is picked. The
+  browser sends it by itself, so a game never says who is playing.
 - The cookie is `HttpOnly`, `Secure` and `SameSite=Strict`, and the API refuses a write whose
-  `Origin` is not the arcade.
+  `Origin` is not the arcade, or that has no `Origin` at all.
 - A call can name any player or device in the group, and nothing of anyone else's.
 - Writes that carry an id the device made are safe to repeat: sending the same one again
-  changes nothing.
+  changes nothing, even if its time differs. Sending it again with a different player, device,
+  session or game, or a save with different data, is a 422.
+- Send things in order: a session, then its runs and saves, then a run's events. A run or save
+  whose session the API doesn't have, or events whose run it doesn't have, are a 404 that names
+  what is missing.
+- A field this page doesn't list is ignored. A body that isn't JSON is a 422.
 - An error is a status code and `{"error": "a sentence a person can read"}`.
 
 | Status | Meaning |
 |---|---|
-| 401 | Nobody is playing on this device |
-| 403 | A write from another site |
+| 401 | This device hasn't joined, or nobody is playing on it. The sentence says which |
+| 403 | A write from another site, or with no `Origin` |
 | 404 | No such thing, or it belongs to another group |
-| 413 | Too big |
+| 413 | Too big: more than 100 events, a body over 1 MB, or a save over 64 KB |
 | 422 | The request doesn't match this page |
-| 429 | Too many tries; wait the number of seconds in `Retry-After` |
+| 429 | Too many tries; wait the number of seconds in `Retry-After`. Nothing sends this yet |
 
 New fields can appear in a response at any time, so ignore ones you don't know. Removing or
 changing a field means `/api/v2/`.
 
 ## What jamma sends
 
-`<game>` is the game's folder name in `deploy/games/`, such as `tic-tac-toe`.
+`<game>` is the game's folder name in `deploy/games/`, such as `tic-tac-toe`: lowercase
+letters, digits and hyphens, up to 63 characters. The API keeps no list of games.
 
 ### Who is playing
 
 `GET /profile`
 
 ```json
-{ "id": "plr_2EPRDw3pe1X3GnxBfUpHgo30", "nickname": "Comet", "avatar": {} }
+{
+  "id": "plr_2EPRDw3pe1X3GnxBfUpHgo30",
+  "nickname": "Comet",
+  "avatar": {},
+  "timeZone": "America/Chicago"
+}
 ```
 
 ### Sessions
@@ -135,12 +151,13 @@ changing a field means `/api/v2/`.
 }
 ```
 
-A session ends when the player stops, someone else picks themselves, or nothing happens for
-30 minutes. The next play starts a new one.
+The API keeps a player picked on a device until they stop or someone else picks themselves.
+Ending a session after 30 quiet minutes is jamma's job, and the next play starts a new one.
 
 ### Runs
 
-`PUT /runs/<run>` returns 204. `room` is `null` until multiplayer exists.
+`PUT /runs/<run>` returns 204. `version` is any text that isn't blank. `room` must be `null`
+until multiplayer exists.
 
 ```json
 {
@@ -179,21 +196,30 @@ A session ends when the player stops, someone else picks themselves, or nothing 
 ```json
 {
   "accepted": 99,
-  "setAside": [{ "id": "evt_Xq81mBn2Lk0PzR4tYw7uVc3a", "reason": "ms must be a whole number" }]
+  "setAside": [
+    { "id": "evt_Xq81mBn2Lk0PzR4tYw7uVc3a", "reason": "seq 7 already belongs to another event in this run" }
+  ]
 }
 ```
 
 The device can forget both kinds: the API has kept every one.
 
+- The API checks only an event's `id`, `seq`, `at` and `type`, and keeps the whole event as it
+  was sent. A game can send any type and any other fields without declaring them.
+- An event is set aside, with the reason, when it is missing one of those four, reuses an id
+  for a different event, or takes a `seq` another event in the run already has. Its `id` in
+  `setAside` is `null` if it had none. Sending the very same event again counts as accepted.
 - `seq` counts a run's events from 1 with no gaps, in the order they happened.
 - Events can arrive days late and out of order. The API orders them by `seq`, records when each
   one arrived, and uses the arrival time if `at` is in the future.
 - A run is **complete** once it has a `finish` and every `seq` up to it. A run missing a `seq`
-  is **incomplete**. A run with no `finish` and 30 minutes of silence, going by `at`, is
-  **abandoned**. Late events can still change which it is.
+  is **incomplete**, however long it has been quiet, and a `finish` with a gap before it is
+  incomplete, never won. A run with no `finish`, no gap and 30 minutes of silence, going by
+  `at`, is **abandoned**. Late events can still change which it is.
 
-Every event has an `id`, a `seq`, an `at` and a `type`. There are three types, and they mean
-the same thing in every game. A game sends only the ones that fit.
+Every event has an `id`, a `seq`, an `at` and a `type`. Three types mean the same thing in
+every game, and reports and leaderboards read `answer` and `finish`. A game sends only the
+ones that fit.
 
 **`answer`**: the player answered a question.
 
@@ -226,54 +252,78 @@ the same thing in every game. A game sends only the ones that fit.
 
 A skill is a subject and a name: `math.add`, `math.subtract`, `math.multiply`, `math.divide`.
 
-Another subject starts the same way, such as `spelling.` or `geography.`. A new skill goes on
-this list before a game sends it, so two games never use different names for the same thing.
+Another subject starts the same way, such as `spelling.` or `geography.`. The API takes any
+skill and keeps no list, so this list is how games agree: a new skill goes here before a game
+sends it, so two games never use different names for the same thing.
 
 ### Saves
 
-One save per player per game. `data` can be any JSON up to 64 KB, and only the game reads it.
+One save per player per game. `data` can be any JSON up to 64 KB, counted as compact UTF-8, and
+only the game reads it.
 
-`PUT /players/<player>/saves/<game>`
+`PUT /players/<player>/games/<game>/saves/<save>`
 
 ```json
 {
-  "id": "sav_qNlm4NsbqLtOUaug2L5uOe16",
   "session": "ses_gia2h14tN0X6W5tQHHZjDGyu",
   "savedAt": "2026-12-17T18:40:00Z",
   "data": { "chapter": "bridge" }
 }
 ```
 
-It returns 200 and the current save. `GET` returns the current save, or 404 if there is none.
+It returns 200 and the current save, with its `id` beside these three.
+`GET /players/<player>/games/<game>/saves/current` returns the current save, or 404 if there is
+none.
 
-The API keeps every version. The current one is whichever has the latest `savedAt`, so an old
-save sent late never replaces a newer one from another computer. An older version can be put
-back from the admin page.
+A save has to be made in a session of the player it is for, or it is a 422. The API keeps
+every version. The current one is whichever has the latest `savedAt`, and of two at the same
+moment, the one that arrived last. So an old save sent late never replaces a newer one from
+another computer.
 
 ## For the lobby
 
 ### Who is playing
 
 While the arcade is only on the home network, there is one group and every device is in it.
-Picking a player needs no password or PIN, and every pick is recorded as a session. Adults
-manage the group on the API's admin page.
+The first device to join makes it. Picking a player needs no password or PIN, and every pick
+is recorded as a session.
 
 | Call | Does |
 |---|---|
-| `PUT /devices/<device>` | Adds this device to the group the first time it opens the arcade. 204 |
-| `GET /devices` | Lists the group's devices: `id`, `name`, `lastSeenAt` |
+| `PUT /devices/<device>` | Adds this device to the group, or joins it again, and hands back its cookie. 204 |
+| `GET /devices` | `{"devices": [...]}`, in the order added, each with `id`, `name` and `lastSeenAt` |
 | `PATCH /devices/<device>` with `name` | Names a device, such as "kitchen laptop". 200 and the device |
-| `GET /players` | Lists the group's players, each in the same shape as `/profile` |
-| `POST /players` with `nickname`, `avatar` | Adds a player. 201 and the player |
+| `GET /players` | `{"players": [...]}`, in the order added, each in the same shape as `/profile` |
+| `POST /players` with `nickname`, and `avatar` and `timeZone` if wanted | Adds a player. 201 and the player |
 | `PATCH /players/<player>` with any of those | Changes a player. 200 and the player |
 | `PUT /profile` with `id`, `session` | Starts playing as that player, in a new session. 200 and the player |
 | `DELETE /profile` | Stops playing, back to choosing a player. 204 |
+
+- A device's `name` is `null` until it is named, then 1 to 40 characters. Names may repeat.
+  `lastSeenAt` moves on any call that carries the device's cookie, to the second.
+- A nickname is 1 to 20 characters, and no two in the group are the same, whatever the case.
+- An avatar is `{}` until its parts are decided: leave it out, or send `{}`.
+- `timeZone` is a name such as `America/Chicago`, and is `UTC` until set. It decides when a
+  player's day starts in reports and leaderboards. Every time sent or received stays UTC.
+- `PUT /profile` records the session with the time the call arrived, so a later
+  `PUT /sessions/<session>` with the same id changes nothing.
+- **Joining again.** The cookie runs out after 30 days without a join or a pick. When a call
+  answers 401 with "This device hasn't joined the arcade", join again with the same device id
+  and try once more.
+
+### The admin page
+
+Grown-ups manage the group at `/admin/`. Whoever signs in is a user, and being an admin is a
+box on that user; only an admin can sign in. Players and devices can be added and renamed
+there. Sessions, runs, events, saves and the set-aside pile can only be read, and nothing can
+be deleted. Every time on it is shown in UTC.
 
 ### Reports
 
 `GET /players/<player>/report?from=2026-12-01&to=2026-12-17`
 
-Both dates are optional and included. To show progress, ask for several periods.
+Both dates are optional and included, and are days where the player lives, going by their
+`timeZone`. A `from` after `to` is a 422. To show progress, ask for several periods.
 
 ```json
 {
@@ -305,23 +355,40 @@ Both dates are optional and included. To show progress, ask for several periods.
 }
 ```
 
-- `percentCorrect` counts first tries only.
-- `medianMs` is the middle time of the correct first tries, so one long pause doesn't skew it.
-- `missed` is up to ten questions missed most on the first try.
+- A report is worked out when asked, so events that arrive late change it. A run counts on the
+  day it started, however late its events arrive.
+- `runs` counts every run, including one still being played, which is under no ending yet.
+- `seconds` is each run from its start to its latest event, in whole seconds. A run with no
+  events adds none.
+- Only a complete run counts as `won`, `lost`, `tied` or `completed`, and only a complete run
+  can set `bestScore`.
+- `answers` counts first tries, and `percentCorrect` is the right ones among them.
+- `medianMs` is the middle time of the correct first tries, so one long pause doesn't skew it,
+  or `null` if there are none.
+- `missed` is up to ten questions missed most on the first try. Running out of time is a miss,
+  and `mostPicked` is `null` when that was the usual one.
+- An answer with no `skill`, no `correct`, or an `attempt` other than 1 is kept, and left out.
+- `percentCorrect` and `medianMs` round a half up. Games and skills are listed by name.
 - `skills` is empty for a player who has only played games just for fun.
 
 ### Leaderboards
 
 `GET /games/<game>/leaders?by=score&from=2026-12-11`
 
-`by` is `score` (a player's best), `wins` (how many) or `stats.<name>` (a player's best). `from`
-and `to` work as they do for reports. Each player appears once, best first, up to 20.
+`by` is `score` (a player's best), `wins` (how many) or `stats.<name>` (a player's best), and
+`score` if left out. Anything else is a 422. `from` and `to` work as they do for reports, in
+each player's own time zone. Each player appears once, best first, up to 20.
 
 ```json
 {
   "leaders": [
     {
-      "player": { "id": "plr_2EPRDw3pe1X3GnxBfUpHgo30", "nickname": "Comet", "avatar": {} },
+      "player": {
+        "id": "plr_2EPRDw3pe1X3GnxBfUpHgo30",
+        "nickname": "Comet",
+        "avatar": {},
+        "timeZone": "America/Chicago"
+      },
       "value": 1200,
       "at": "2026-12-17T18:44:00Z"
     }
@@ -329,25 +396,37 @@ and `to` work as they do for reports. Each player appears once, best first, up t
 }
 ```
 
+- Only complete runs count. A player with no score, no such stat or no wins isn't listed, and a
+  stat that isn't a whole number is skipped.
+- `at` is when the run that set the value finished, or for `wins`, when the latest win did. A
+  best reached twice keeps the first time.
+- Players on the same value are a tie, listed in no promised order. A game nobody has played
+  has an empty list.
+
 It lists only the group's players. Scores come from the browser and can be faked, so a
 leaderboard is for fun.
 
 ## For the lab
 
 `GET /healthz`, outside `/api/v1/`, returns 200 when the API can reach its database and 503
-when it can't.
+when it can't. It answers whatever host name it is called by.
 
 ## Later
 
 - **Play offline.** The browser keeps a copy of a game so it opens with no connection, for a
   car trip. It changes nothing on this page.
 - **Multiplayer, through `relay`.** Players on different computers join one room and play
-  together, starting with tic-tac-toe and later Moria. Each player's run carries the room's `rom_` id, so a
-  match's runs stay linked. How rooms work is its own page, written before it is built.
+  together, starting with tic-tac-toe and later Moria. Each player's run carries its room, so a
+  match's runs stay linked; the room will probably be an object rather than a bare `rom_` id.
+  How rooms work is its own page, written before it is built.
+- **Putting an old save back.** The admin page lists every version of a save and marks the
+  current one. A way to make an older one current waits for real saves that show what is
+  needed.
 
 ## Not decided
 
 Ask before building any of these.
 
 - What an avatar's parts are. Until then it is `{}`
-- Signing in, once the arcade can be reached from outside the home network
+- Signing in, once the arcade can be reached from outside the home network. Today any browser
+  at home can become any device by sending its id to `PUT /devices/<device>`.
