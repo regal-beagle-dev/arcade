@@ -27,6 +27,9 @@ pull request. If something isn't here, it hasn't been decided: ask.
 - **A player picks themselves, with no password or PIN, while the arcade is home-only.** Every
   pick is recorded as a session, so it's always clear who played. Signing in comes back before
   the arcade can be reached from outside.
+- **Every game opens on "who is playing".** Picking a player there starts a session, then the
+  game offers "start new" or "continue". Stop, or 30 minutes with no key press, click or tap,
+  ends the session and goes back to that menu, so the next kid can't play as the last one.
 - **Grown-ups are users, and being an admin is a box on a user.** Only an admin signs in to the
   admin page. A grown-up may be a player one day too.
 - **An avatar is saved as a list of parts and colors, not a picture.** -> Designs to be done later, as this might be fun for the kids.
