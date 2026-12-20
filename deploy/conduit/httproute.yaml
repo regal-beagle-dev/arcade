@@ -1,0 +1,37 @@
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: conduit
+  labels:
+    arcade/part: conduit
+# Kubernetes fills in group, kind and weight when they are missing, and Argo CD then
+# sees a difference that never settles. So they are all written out.
+spec:
+  parentRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: traefik-gateway
+      namespace: kube-system
+  hostnames:
+    - arcade.regalbeagle.dev
+  # Passed through as they are: conduit answers at these same paths.
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /api/
+        - path:
+            type: PathPrefix
+            value: /admin/
+        - path:
+            type: PathPrefix
+            value: /static/
+        - path:
+            type: Exact
+            value: /healthz
+      backendRefs:
+        - group: ""
+          kind: Service
+          name: conduit
+          port: 8080
+          weight: 1
