@@ -15,6 +15,9 @@ pull request. If something isn't here, it hasn't been decided: ask.
   container.
 - **All games share one address.** Signing in once covers every game. A game can therefore act
   as the player, so only games we wrote go here.
+- **The shelf's list of games is one file here, `deploy/lobby/games.json`.** conduit keeps no
+  list of games, and the lobby's image doesn't know any. A check keeps the file and the game
+  folders the same, so adding a game stays one pull request.
 
 - **Not every game teaches.** Math comes first, other subjects can follow, and a game can be just
   for fun. Such a game reports that it was played and how it ended.
@@ -50,6 +53,9 @@ pull request. If something isn't here, it hasn't been decided: ask.
   Putting one back isn't built yet; the admin page shows every version until it is.
 - **Late data goes to whoever was playing.** Computers are shared, so a different player may be
   signed in by the time it is sent.
+- **A game played with nobody picked is given to a player by a person, in the lobby.** The name
+  is confirmed first, because the run can't be moved afterwards. Nobody's run is never
+  guessed at, and never thrown away. A save made with nobody picked stays on that device.
 - **One shared script does the measuring.** Games don't keep their own time or count their own
   tries, or no two would agree.
 - **Percent correct counts first tries only, and speed is the middle time, not the average.**

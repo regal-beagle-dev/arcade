@@ -90,6 +90,24 @@ The session ends, and the game shows its menu again, in two ways:
 `jamma.players()` answers from the device's copy when there is no connection, so a kid can
 still pick themselves offline. Without `jamma`, a game skips the menu and plays as nobody.
 
+### What jamma decides
+
+- **The game's name** comes from the page's address, `/play/<game>/`. On any other page,
+  `jamma.start` gives a run that records nothing, and `save` and `load` do nothing.
+- **A `version` left out** is sent as `unknown`, so the run still counts.
+- **A question is over** once it is answered right, or its time is up. A pick after that
+  isn't another try. After `finish`, nothing more is recorded on that run.
+- **An answer's time** starts at `ask`, and stops while the page is hidden.
+- **What a game passes is taken as it is at the call.** A game can go on changing the list
+  or object it handed over.
+- **With nobody picked**, a run is held on the device, with its events, until the lobby has
+  asked whose game it was. A save is kept on that device only, and `load` gives it back
+  there. It has no player to be sent under.
+- **`jamma.load()` answers with the newer** of the API's current save and the device's own
+  copy, so a save made with no connection still loads. With a copy on the device it waits
+  five seconds for the API before going with the copy. With none, it waits for the API's
+  answer rather than guess that there is no save.
+
 ### Keeping the data safe
 
 1. **Written down before it is sent.** Everything goes into the browser's own database
@@ -334,6 +352,32 @@ is recorded as a session.
 - **Joining again.** The cookie runs out after 30 days without a join or a pick. When a call
   answers 401 with "This device hasn't joined the arcade", join again with the same device id
   and try once more.
+
+### The shelf
+
+The lobby's front page lists the games. It doesn't ask who is playing: each game does.
+
+- `GET /games.json` is the arcade's list: `{"games": ["tic-tac-toe"]}`, each name a game's
+  folder, in the order they go on the shelf. It is `deploy/lobby/games.json` in this
+  repository, and nothing else keeps a list of games.
+- `GET /play/<game>/arcade.json` is what a game says about itself: its `title`, and a
+  `picture` whose address is taken from the game's own folder. A game without one is on
+  the shelf under its folder's name.
+
+### What a device is still holding
+
+`/unsent` in the lobby shows what a device hasn't been able to send, and the shelf links to
+it when there is anything.
+
+- **Whose game was it?** A run played with nobody picked is listed with its game, when it
+  was played and how it ended. Picking a player, and confirming, gives it to them. The
+  lobby then sends `PUT /sessions/<session>` for a new session of that player on that
+  device, with the run's `startedAt`, then the run under it, then its events. A run can't
+  be given to someone else afterwards, and can't be thrown away.
+- **Waiting, and refused.** It counts what is only waiting for the API, and lists what the
+  API refused, with the API's own sentence. A refused write stays on the device.
+- **The way out.** It downloads everything held as a JSON file: the device's id, and each
+  write with its method, path and body.
 
 ### The admin page
 
