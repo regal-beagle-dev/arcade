@@ -10,6 +10,8 @@ Argo CD watches `deploy/` on `main`, so merging a pull request is the deploy.
 A game is its own repository that publishes a container image. The image:
 
 - serves the game on port 8080, as a user other than root
+- serves its files with `Cache-Control: no-cache`, so a new release reaches every device
+  the next time the game is opened
 - uses relative links only, because players find it at `/play/<name>/`
 - includes an `arcade.json` with its `title` and a `picture`.
 
