@@ -22,8 +22,31 @@ image:
   tag: v1.0.0
 ```
 
-Deleting the folder takes the game down. Dependabot opens a pull request when a game
-releases a new version.
+and put the same name on the shelf, in `deploy/lobby/games.json`:
+
+```json
+{ "games": ["tic-tac-toe", "<name>"] }
+```
+
+The shelf shows the games in that order. The `check` run fails a pull request whose list
+and folders don't match, so a game can't be added without being on the shelf, or the other
+way round.
+
+Deleting the folder, and the name, takes the game down. Dependabot opens a pull request
+when a game releases a new version.
+
+## The lobby
+
+`lobby` is the front page at `/`: the shelf of games, and at `/unsent`, what a device is
+still holding. It also serves `jamma`, the script every game loads, at `/jamma.js`. Its
+files are in `deploy/lobby/`, and it takes every address that conduit and the games don't.
+
+The lobby's image doesn't know which games exist. `deploy/lobby/games.json` is mounted
+into it, and it serves that as `/games.json`. Changing the list restarts the lobby with
+the new one.
+
+A new release is a pull request here that raises its image tag in
+`deploy/lobby/deployment.yaml`.
 
 ## The API
 

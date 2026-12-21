@@ -4,6 +4,7 @@ updates:
     directories:
       - /deploy/games/*
       - /deploy/conduit
+      - /deploy/lobby
     schedule:
       interval: weekly
     ignore:

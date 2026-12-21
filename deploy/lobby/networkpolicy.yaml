@@ -1,0 +1,24 @@
+# Only Traefik reaches the lobby, and the lobby reaches nothing. What it serves runs in the
+# player's browser, and talks to conduit from there.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: lobby
+  labels:
+    arcade/part: lobby
+spec:
+  podSelector:
+    matchLabels:
+      arcade/part: lobby
+  policyTypes: [Ingress, Egress]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: traefik
+      ports:
+        - port: 8080
+          protocol: TCP
