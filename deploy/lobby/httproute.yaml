@@ -1,0 +1,30 @@
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: lobby
+  labels:
+    arcade/part: lobby
+# Kubernetes fills in group, kind and weight when they are missing, and Argo CD then
+# sees a difference that never settles. So they are all written out.
+spec:
+  parentRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: traefik-gateway
+      namespace: kube-system
+  hostnames:
+    - arcade.regalbeagle.dev
+  rules:
+    # Everything no other route claims: the lobby's pages, /jamma.js and /games.json.
+    # The longest path wins, so conduit keeps /api/ and its other paths, and each game
+    # keeps /play/<name>/.
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /
+      backendRefs:
+        - group: ""
+          kind: Service
+          name: lobby
+          port: 8080
+          weight: 1

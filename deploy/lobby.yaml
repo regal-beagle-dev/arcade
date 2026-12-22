@@ -1,0 +1,20 @@
+# lobby: the arcade's front page, and jamma, the script every game loads.
+# Its manifests live in deploy/lobby/, with the list of games the shelf shows.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: lobby
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/regal-beagle-dev/arcade.git
+    targetRevision: main
+    path: deploy/lobby
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: arcade
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true

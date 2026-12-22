@@ -1,0 +1,59 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: lobby
+  labels:
+    arcade/part: lobby
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      arcade/part: lobby
+  template:
+    metadata:
+      labels:
+        arcade/part: lobby
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsUser: 101
+        runAsGroup: 101
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: lobby
+          image: ghcr.io/regal-beagle-dev/lobby:v1.0.0
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+          readinessProbe:
+            httpGet:
+              path: /
+              port: http
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              memory: 128Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            # The lobby serves /games.json from this folder.
+            - name: games
+              mountPath: /srv/arcade
+              readOnly: true
+            # nginx keeps its working files here. Everything else can't be written to.
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: games
+          configMap:
+            name: lobby-games
+        - name: tmp
+          emptyDir: {}
