@@ -25,6 +25,8 @@ itself, so it can work with no connection.
 | `run_` | A run: one game played once, within a session | Device |
 | `evt_` | An event: one thing that happened during a run | Device |
 | `sav_` | One version of a save | Device |
+| `gft_` | A gift: an item a grown-up gave a player on the admin page | API |
+| `pur_` | A purchase: an item a player bought with points | API |
 | `rom_` | A room: one multiplayer match, joined by each player's run (later) | Device |
 
 They chain together: a group owns devices and players, a session is one player on one device,
@@ -44,12 +46,13 @@ same way.
 const { jamma } = await import('/jamma.js').catch(() => ({}));
 
 // The main menu: who is playing?
-const players = await jamma?.players(); // [{ id, nickname, avatar, timeZone }, ...]
+const players = await jamma?.players(); // [{ id, nickname, avatar, timeZone, points }, ...]
+const face = jamma?.avatar(players[0]); // an element that draws them, for the menu
 await jamma?.pick(players[0].id);       // plays as them, in a new session
 jamma?.onIdle(showMainMenu);            // called after 30 minutes with no input
 jamma?.stop();                          // the game's Stop button
 
-const player = await jamma?.player();   // { id, nickname, avatar, timeZone }, or null
+const player = await jamma?.player();   // { id, nickname, avatar, timeZone, points }, or null
 const save = await jamma?.load();       // this player's save in this game, or null
 jamma?.save({ chapter: 'bridge' });
 
@@ -66,6 +69,8 @@ question?.pick('54');                    // first try
 question?.pick('56');                    // second try
 question?.timeUp();                      // or nobody answered
 
+run?.award('head.party-hat');            // they won an item for their avatar
+run?.points(10, 'Found a secret door');  // a bonus, beside what jamma pays itself
 run?.finish({ outcome: 'won', score: 1200, stats: { goblins: 12 } });
 ```
 
@@ -81,6 +86,9 @@ Every game opens on "who is playing". The menu lists `jamma.players()`, and pick
 new", and "continue" when `jamma.load()` returns a save. "Start new" needs no call: the game
 begins fresh, and its next `save` becomes the current one.
 
+The menu draws each player with `jamma.avatar`, and links to `/players`, the lobby's page for
+adding one, for a kid who isn't on it yet.
+
 The session ends, and the game shows its menu again, in two ways:
 
 - **Stop.** The game's own Stop button calls `jamma.stop()`.
@@ -89,6 +97,67 @@ The session ends, and the game shows its menu again, in two ways:
 
 `jamma.players()` answers from the device's copy when there is no connection, so a kid can
 still pick themselves offline. Without `jamma`, a game skips the menu and plays as nobody.
+
+### Drawing a player
+
+A game never reads `avatar` itself. It asks `jamma` for the picture, so every game and the
+lobby show the same character, and the art can be redrawn without changing a game.
+
+- `jamma.avatar(player)` gives an element that draws the player. It returns at once, and the
+  picture appears in it when the art has loaded. The game puts it on the page and sizes it. An
+  item that moves, such as a sword that glows, moves here.
+- `await jamma.avatarUrl(player)` gives the same picture as an image's address, for a game
+  that draws on a canvas or runs in an engine. It is a still picture.
+
+`player` is anyone from `jamma.players()` or `jamma.player()`. A player whose avatar is `{}`
+is drawn as the plain character, and an item the script doesn't know is left off, not an
+error.
+
+### Awards
+
+A game gives the player an item for their avatar with `run.award(item)`. The script records it
+in the run, and shows the same "You unlocked" card over every game, so a game draws none of its
+own. The game picks the moment, such as its winning screen.
+
+- **Award, then finish.** Nothing is recorded on a run after `finish`, so an award made after
+  it is lost.
+- **The card shows once.** Awarding an item the player already has records it and shows
+  nothing. The script goes by this device's copy of what the player has, so a computer that
+  was offline can show a card twice.
+- **With nobody picked**, the award waits in the held run and no card shows. Whoever the run
+  is given to gets the item.
+- **A game says what it awards** in its `arcade.json`, so the dressing room can show a locked
+  item with where to win it. `for` is a few words a player reads.
+
+```json
+{
+  "title": "Tic-Tac-Toe",
+  "picture": "picture.svg",
+  "awards": [{ "item": "head.party-hat", "for": "Win a game" }]
+}
+```
+
+### Points
+
+Playing earns a player points, and points buy items in their dressing room. `jamma` pays them
+itself, for what every game already reports, so no game pays more than another for the same
+work.
+
+| What happened | Points |
+|---|---|
+| A right answer on the first try | 2 |
+| A right answer on a later try | 1 |
+| A run finished `won` | 5, for the first three wins of the player's day in each game |
+
+A game adds a bonus for something of its own with `run.points(points, for)`: a whole number
+from 1 to 100, and a few words a player reads.
+
+- **Points, then finish**, as with an award. The points for a win are recorded just before the
+  `finish` itself.
+- **Three wins a day** goes by this device's own count, and by the player's time zone. A
+  player who changes computers can be paid for more.
+- **With nobody picked**, the points wait in the held run, and go to whoever the run is given
+  to.
 
 ### What jamma decides
 
@@ -174,10 +243,20 @@ letters, digits and hyphens, up to 63 characters. The API keeps no list of games
 {
   "id": "plr_2EPRDw3pe1X3GnxBfUpHgo30",
   "nickname": "Comet",
-  "avatar": {},
-  "timeZone": "America/Chicago"
+  "avatar": {
+    "body": { "item": "body.round", "color": "#c98a5e" },
+    "hair": { "item": "hair.curly", "color": "#4a2f1b" },
+    "top": { "item": "top.tee", "color": "#d62828" },
+    "head": { "item": "head.wizard-hat", "color": "#6a3fa0" },
+    "hand": { "item": "hand.oak-staff" }
+  },
+  "timeZone": "America/Chicago",
+  "points": 140
 }
 ```
+
+`avatar` is what the player wears, described under "Avatars" below. `points` is what they have
+left to spend, described under "What a player has".
 
 ### Sessions
 
@@ -259,8 +338,9 @@ The device can forget both kinds: the API has kept every one.
   incomplete, never won. A run with no `finish`, no gap and 30 minutes of silence, going by
   `at`, is **abandoned**. Late events can still change which it is.
 
-Every event has an `id`, a `seq`, an `at` and a `type`. Three types mean the same thing in
-every game, and reports and leaderboards read `answer` and `finish`. A game sends only the
+Every event has an `id`, a `seq`, an `at` and a `type`. Four types mean the same thing in
+every game, and `jamma` sends a fifth, `points`, as well. Reports and leaderboards read
+`answer` and `finish`, and what a player has reads `award` and `points`. A game sends only the
 ones that fit.
 
 **`answer`**: the player answered a question.
@@ -282,6 +362,19 @@ ones that fit.
 | `level` | The game's own name for it, such as `maze`. Never rename one |
 | `outcome` | `started`, `passed` or `failed` |
 
+**`award`**: the player won an item for their avatar.
+
+| Field | Meaning |
+|---|---|
+| `item` | The item's id, such as `head.party-hat`. See "Items" |
+
+**`points`**: the player earned points.
+
+| Field | Meaning |
+|---|---|
+| `points` | How many: a whole number from 1 to 100 |
+| `for` | What for, in a few words a player reads, such as `Right first time` |
+
 **`finish`**: the run is over. It is always the run's last `seq`.
 
 | Field | Meaning |
@@ -297,6 +390,30 @@ A skill is a subject and a name: `math.add`, `math.subtract`, `math.multiply`, `
 Another subject starts the same way, such as `spelling.` or `geography.`. The API takes any
 skill and keeps no list, so this list is how games agree: a new skill goes here before a game
 sends it, so two games never use different names for the same thing.
+
+### Items
+
+An item is something an avatar wears or holds. Its id is a slot and a name: `head.wizard-hat`,
+`hand.oak-staff`. The slot is the part of the character it goes on, in lowercase letters. The
+name is lowercase letters, digits and hyphens. The whole id is at most 40 characters.
+
+| Slot | Holds |
+|---|---|
+| `body` | The character itself. Its color is the skin |
+| `hair` | A hair style |
+| `face` | An expression: eyes and a mouth |
+| `top` | A shirt, a robe or a jacket |
+| `bottom` | Trousers, shorts or a skirt |
+| `feet` | Shoes or boots |
+| `head` | A hat, a crown or a helmet |
+| `eyes` | Glasses, goggles or a mask |
+| `waist` | A belt |
+| `hand` | Something to hold: a sword, a staff, a wand |
+
+The API takes any slot and any item, and keeps no list of either. This table is how everyone
+agrees on slots: a new one goes here first. The lobby's list, `/avatar/items.json`, is how
+everyone agrees on items: an item goes there before a game awards it. An id is never renamed
+and never given to a different item, because players keep what they wear and win.
 
 ### Saves
 
@@ -338,13 +455,15 @@ is recorded as a session.
 | `GET /players` | `{"players": [...]}`, in the order added, each in the same shape as `/profile` |
 | `POST /players` with `nickname`, and `avatar` and `timeZone` if wanted | Adds a player. 201 and the player |
 | `PATCH /players/<player>` with any of those | Changes a player. 200 and the player |
+| `GET /players/<player>/items` | What the player has won, been given or bought. See "What a player has" |
+| `PUT /players/<player>/items/<item>` with `cost` | Buys an item with the player's points. 200 and the item |
 | `PUT /profile` with `id`, `session` | Starts playing as that player, in a new session. 200 and the player |
 | `DELETE /profile` | Stops playing, back to choosing a player. 204 |
 
 - A device's `name` is `null` until it is named, then 1 to 40 characters. Names may repeat.
   `lastSeenAt` moves on any call that carries the device's cookie, to the second.
 - A nickname is 1 to 20 characters, and no two in the group are the same, whatever the case.
-- An avatar is `{}` until its parts are decided: leave it out, or send `{}`.
+- An avatar is `{}` until the player has dressed: leave it out, or send `{}`. See "Avatars".
 - `timeZone` is a name such as `America/Chicago`, and is `UTC` until set. It decides when a
   player's day starts in reports and leaderboards. Every time sent or received stays UTC.
 - `PUT /profile` records the session with the time the call arrived, so a later
@@ -353,6 +472,121 @@ is recorded as a session.
   answers 401 with "This device hasn't joined the arcade", join again with the same device id
   and try once more.
 
+### Avatars
+
+An avatar says what a player wears: one item in a slot, and a color where the player chose one.
+
+```json
+{
+  "body": { "item": "body.round", "color": "#c98a5e" },
+  "hair": { "item": "hair.curly", "color": "#4a2f1b" },
+  "top": { "item": "top.tee", "color": "#d62828" },
+  "head": { "item": "head.wizard-hat", "color": "#6a3fa0" },
+  "hand": { "item": "hand.oak-staff" }
+}
+```
+
+- Every slot is optional, and `{}` is a player who hasn't dressed yet.
+- `PATCH /players/<player>` with `avatar` replaces the whole avatar. Send every slot the player
+  still wears, and leave a slot out to take its item off.
+- An `item` starts with the name of the slot it is in: `head` holds `head.wizard-hat`, never
+  `hand.oak-staff`.
+- A `color` is `#` and six hex digits, such as `#6a3fa0`. The lobby offers a set to pick from,
+  and any color is taken. Without one, the item keeps the colors it was drawn in.
+- A slot with no `item`, an `item` that isn't shaped like an id or doesn't start with its slot,
+  a `color` that isn't six hex digits, or more than 20 slots is a 422.
+- The API checks the shape and nothing more. It keeps no list of items, and doesn't check that
+  a player has what they wear: the lobby only offers what they have.
+
+### Players and the dressing room
+
+The lobby has two pages for players. The shelf and every game's main menu link to them.
+
+- `/players` shows everyone in the group, drawn, and adds a player: a nickname, then a body,
+  hair and a face. Anyone at home can add one. The lobby sends the browser's time zone with a
+  new player.
+- `/players/<player>` is that player's dressing room. It shows the items in the lobby's list,
+  slot by slot, and the player wears one by picking it. Every change is saved as it is made,
+  with `PATCH /players/<player>`. A player can wear the free items and the ones they have. The
+  rest are shown locked: one a game awards with that game and what for, from its `arcade.json`,
+  and one with a cost with its cost. A player with enough points buys it there, after being
+  asked once, because it can't be undone.
+
+`GET /avatar/items.json` is the lobby's list of items, and nothing else keeps one.
+
+```json
+{
+  "items": [
+    { "id": "top.tee", "name": "T-shirt", "cost": 0 },
+    { "id": "head.wizard-hat", "name": "Wizard hat", "cost": 100 },
+    { "id": "head.party-hat", "name": "Party hat", "cost": null }
+  ]
+}
+```
+
+Each has its `id`, the `name` a player sees, and its `cost` in points. An item that costs 0 is
+free: every player has it from the start. One whose `cost` is `null` can't be bought, only won
+or given. The lobby keeps whatever else it needs to draw one beside those three.
+
+### What a player has
+
+`GET /players/<player>/items`
+
+```json
+{
+  "items": [
+    {
+      "item": "head.party-hat",
+      "at": "2026-12-27T19:02:11Z",
+      "how": "won",
+      "game": "tic-tac-toe",
+      "note": null,
+      "cost": null
+    },
+    {
+      "item": "hand.laser-sword",
+      "at": "2026-12-28T15:30:00Z",
+      "how": "given",
+      "game": null,
+      "note": "For a whole week of made beds",
+      "cost": null
+    },
+    {
+      "item": "head.wizard-hat",
+      "at": "2026-12-29T16:12:40Z",
+      "how": "bought",
+      "game": null,
+      "note": null,
+      "cost": 100
+    }
+  ]
+}
+```
+
+- A player has an item from the first `award` event, gift or purchase that names it, and keeps
+  it forever. Each item is listed once, oldest first.
+- `how` is `won`, `given` or `bought`. `at` is the award's `at`, or when the gift or the
+  purchase was made. `game` is the game whose run awarded it, `note` is what the grown-up wrote
+  with a gift, and `cost` is what was paid. Each is `null` where it doesn't apply.
+- An award counts whatever becomes of its run: complete, incomplete or abandoned. It can arrive
+  days late, like any event, and the item appears then.
+- An `award` with no `item`, or one that isn't shaped like an item's id, is kept as an event
+  and gives nothing.
+- Free items belong to everyone and are never listed here. The API doesn't know which they are.
+
+**Points.** A player's `points`, wherever a player comes back, is every `points` event in
+their runs added up, less what they have spent.
+
+- A `points` event counts whatever becomes of its run, and from the moment it arrives. One
+  whose `points` isn't a whole number from 1 to 100 is kept and counts for nothing.
+- `PUT /players/<player>/items/<item>` with `{"cost": 100}` buys the item, and answers with it
+  as it is listed above. `cost` is a whole number from 1 to 10000.
+- A player with fewer points than the cost gets a 422 whose sentence says how many they have.
+- Buying an item the player already has, however they got it, changes nothing and costs
+  nothing, so the call is safe to repeat.
+- The API doesn't know what an item costs. It takes the cost the lobby sends, from the lobby's
+  own list. A purchase can't be undone.
+
 ### The shelf
 
 The lobby's front page lists the games. It doesn't ask who is playing: each game does.
@@ -360,9 +594,10 @@ The lobby's front page lists the games. It doesn't ask who is playing: each game
 - `GET /games.json` is the arcade's list: `{"games": ["tic-tac-toe"]}`, each name a game's
   folder, in the order they go on the shelf. It is `deploy/lobby/games.json` in this
   repository, and nothing else keeps a list of games.
-- `GET /play/<game>/arcade.json` is what a game says about itself: its `title`, and a
-  `picture` whose address is taken from the game's own folder. A game without one is on
-  the shelf under its folder's name.
+- `GET /play/<game>/arcade.json` is what a game says about itself: its `title`, a
+  `picture` whose address is taken from the game's own folder, and the `awards` it gives. A
+  game without one is on the shelf under its folder's name, and awards nothing the dressing
+  room can point to.
 
 ### What a device is still holding
 
@@ -385,6 +620,11 @@ Grown-ups manage the group at `/admin/`. Whoever signs in is a user, and being a
 box on that user; only an admin can sign in. Players and devices can be added and renamed
 there. Sessions, runs, events, saves and the set-aside pile can only be read, and nothing can
 be deleted. Every time on it is shown in UTC.
+
+A grown-up can give a player an item there, with a note saying what for. The page offers the
+items in `/avatar/items.json` by name, and the API itself still checks only the id's shape. The
+player's dressing room shows the same "You unlocked" card for it that a game shows for an
+award, with the note. A gift can't be taken back.
 
 ### Reports
 
@@ -455,7 +695,8 @@ each player's own time zone. Each player appears once, best first, up to 20.
         "id": "plr_2EPRDw3pe1X3GnxBfUpHgo30",
         "nickname": "Comet",
         "avatar": {},
-        "timeZone": "America/Chicago"
+        "timeZone": "America/Chicago",
+        "points": 140
       },
       "value": 1200,
       "at": "2026-12-17T18:44:00Z"
@@ -490,11 +731,12 @@ when it can't. It answers whatever host name it is called by.
 - **Putting an old save back.** The admin page lists every version of a save and marks the
   current one. A way to make an older one current waits for real saves that show what is
   needed.
+- **A game's own name for an item.** A game shows an item it awards under a name of its own,
+  kept in that game's `arcade.json`, not in the lobby's list.
 
 ## Not decided
 
 Ask before building any of these.
 
-- What an avatar's parts are. Until then it is `{}`
 - Signing in, once the arcade can be reached from outside the home network. Today any browser
   at home can become any device by sending its id to `PUT /devices/<device>`.

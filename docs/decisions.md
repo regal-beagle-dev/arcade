@@ -7,8 +7,8 @@ pull request. If something isn't here, it hasn't been decided: ask.
 
 - **A game is its own repository and arrives as a container image.** It can use any engine,
   and nothing here has to know which.
-- **A game's `arcade.json` holds a `title` and a `picture`, nothing else.** A field gets added
-  when something reads it.
+- **A game's `arcade.json` holds a `title`, a `picture` and the `awards` it gives, nothing
+  else.** A field gets added when something reads it.
 - **Games are built for a laptop first and also work on a phone.** WASD or the arrow keys
   move, and a click answers. A tap does both jobs on a phone.
 - **A game cannot reach the network.** The player's browser talks to the API, not the game's
@@ -35,7 +35,49 @@ pull request. If something isn't here, it hasn't been decided: ask.
   ends the session and goes back to that menu, so the next kid can't play as the last one.
 - **Grown-ups are users, and being an admin is a box on a user.** Only an admin signs in to the
   admin page. A grown-up may be a player one day too.
-- **An avatar is saved as a list of parts and colors, not a picture.** -> Designs to be done later, as this might be fun for the kids.
+- **Anyone at home can add a player, from the lobby.** It asks for a nickname and a look, and
+  nothing else.
+
+## Avatars
+
+- **An avatar is saved as items and colors, not a picture.** The art can be redrawn, or the way
+  it is drawn replaced, without touching a player.
+- **An avatar is one character with slots, and a slot holds one item.** A hat goes on the head
+  and a staff in the hand. Every item is drawn to fit the same character, so any hat fits any
+  player.
+- **The lobby owns the dressing room and the art, `jamma` draws, and conduit stores.** A game
+  asks `jamma` for a player's picture and never reads the parts, so every game shows the same
+  character.
+- **The lobby keeps the list of items, and conduit keeps none**, as with games and skills. A new
+  hat is a change to the lobby alone.
+- **An item's id starts with its slot, and is never renamed.** A player keeps what they wear, so
+  an id that changed would undress them.
+- **A color is six hex digits.** The lobby offers a set to pick from, and can change the set
+  without changing anyone's outfit.
+- **conduit records what a player wears and doesn't check they have it.** The lobby only offers
+  what they have, which is enough while the arcade is home-only.
+- **Items are won in games or given by a grown-up, and kept forever.** Some are free to
+  everyone from the start. A win is an event in its run, so it traces back to the game and the
+  moment like any other.
+- **A game says what it awards, and for what.** The dressing room shows a locked item with
+  where to win it, which is the reason to go and play.
+- **One card celebrates every award, and `jamma` shows it.** A game picks the moment and draws
+  nothing, so winning an item looks the same everywhere.
+- **A grown-up can give an item, with a note.** It is recorded as a gift, apart from what games
+  award, and can't be taken back.
+
+## Points
+
+- **Playing earns points, and points buy items.** Some items can't be bought, only won or
+  given, so there is always a reason to play a particular game.
+- **`jamma` pays the points, the same in every game.** A game can add a bonus for something of
+  its own, and can't change what an answer or a win is worth.
+- **Practice pays best.** A right answer on the first try pays every time. A win pays for the
+  first three of a player's day in each game, so a quick game can't be played just for points.
+- **Points are recorded as events, when they are earned.** What a player has is those added
+  up, so changing what things pay never changes what a player already earned.
+- **The lobby sets what an item costs, and conduit only checks the player has enough**, as it
+  only checks an avatar's shape. A purchase can't be undone.
 
 ## Results
 

@@ -13,7 +13,8 @@ A game is its own repository that publishes a container image. The image:
 - serves its files with `Cache-Control: no-cache`, so a new release reaches every device
   the next time the game is opened
 - uses relative links only, because players find it at `/play/<name>/`
-- includes an `arcade.json` with its `title` and a `picture`.
+- includes an `arcade.json` with its `title`, a `picture`, and the `awards` it gives if it
+  gives any.
 
 Then add one file here, and the folder's name becomes the game's:
 
@@ -39,9 +40,11 @@ when a game releases a new version.
 
 ## The lobby
 
-`lobby` is the front page at `/`: the shelf of games, and at `/unsent`, what a device is
-still holding. It also serves `jamma`, the script every game loads, at `/jamma.js`. Its
-files are in `deploy/lobby/`, and it takes every address that conduit and the games don't.
+`lobby` is the front page at `/`: the shelf of games, at `/players`, the players and their
+dressing rooms, and at `/unsent`, what a device is still holding. It also serves `jamma`,
+the script every game loads, at `/jamma.js`, and the list of things an avatar can wear, at
+`/avatar/items.json`. Its files are in `deploy/lobby/`, and it takes every address that
+conduit and the games don't.
 
 The lobby's image doesn't know which games exist. `deploy/lobby/games.json` is mounted
 into it, and it serves that as `/games.json`. Changing the list restarts the lobby with
