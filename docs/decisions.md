@@ -19,6 +19,9 @@ pull request. If something isn't here, it hasn't been decided: ask.
   list of games, and the lobby's image doesn't know any. A check keeps the file and the game
   folders the same, so adding a game stays one pull request.
 
+- **The arcade is light or dark as the device is set, and anyone can switch it.** The lobby
+  keeps the choice on the device and `jamma` carries it into every game, so the arcade doesn't
+  change its look from one page to the next.
 - **Not every game teaches.** Math comes first, other subjects can follow, and a game can be just
   for fun. Such a game reports that it was played and how it ended.
 
