@@ -35,7 +35,27 @@ pull request. If something isn't here, it hasn't been decided: ask.
   ends the session and goes back to that menu, so the next kid can't play as the last one.
 - **Grown-ups are users, and being an admin is a box on a user.** Only an admin signs in to the
   admin page. A grown-up may be a player one day too.
-- **An avatar is saved as a list of parts and colors, not a picture.** -> Designs to be done later, as this might be fun for the kids.
+- **Anyone at home can add a player, from the lobby.** It asks for a nickname and a look, and
+  nothing else.
+
+## Avatars
+
+- **An avatar is saved as items and colors, not a picture.** The art can be redrawn, or the way
+  it is drawn replaced, without touching a player.
+- **An avatar is one character with slots, and a slot holds one item.** A hat goes on the head
+  and a staff in the hand. Every item is drawn to fit the same character, so any hat fits any
+  player.
+- **The lobby owns the dressing room and the art, `jamma` draws, and conduit stores.** A game
+  asks `jamma` for a player's picture and never reads the parts, so every game shows the same
+  character.
+- **The lobby keeps the list of items, and conduit keeps none**, as with games and skills. A new
+  hat is a change to the lobby alone.
+- **An item's id starts with its slot, and is never renamed.** A player keeps what they wear, so
+  an id that changed would undress them.
+- **A color is six hex digits.** The lobby offers a set to pick from, and can change the set
+  without changing anyone's outfit.
+- **conduit records what a player wears and doesn't check they have it.** The lobby only offers
+  what they have, which is enough while the arcade is home-only.
 
 ## Results
 

@@ -45,6 +45,7 @@ const { jamma } = await import('/jamma.js').catch(() => ({}));
 
 // The main menu: who is playing?
 const players = await jamma?.players(); // [{ id, nickname, avatar, timeZone }, ...]
+const face = jamma?.avatar(players[0]); // an element that draws them, for the menu
 await jamma?.pick(players[0].id);       // plays as them, in a new session
 jamma?.onIdle(showMainMenu);            // called after 30 minutes with no input
 jamma?.stop();                          // the game's Stop button
@@ -81,6 +82,9 @@ Every game opens on "who is playing". The menu lists `jamma.players()`, and pick
 new", and "continue" when `jamma.load()` returns a save. "Start new" needs no call: the game
 begins fresh, and its next `save` becomes the current one.
 
+The menu draws each player with `jamma.avatar`, and links to `/players`, the lobby's page for
+adding one, for a kid who isn't on it yet.
+
 The session ends, and the game shows its menu again, in two ways:
 
 - **Stop.** The game's own Stop button calls `jamma.stop()`.
@@ -89,6 +93,21 @@ The session ends, and the game shows its menu again, in two ways:
 
 `jamma.players()` answers from the device's copy when there is no connection, so a kid can
 still pick themselves offline. Without `jamma`, a game skips the menu and plays as nobody.
+
+### Drawing a player
+
+A game never reads `avatar` itself. It asks `jamma` for the picture, so every game and the
+lobby show the same character, and the art can be redrawn without changing a game.
+
+- `jamma.avatar(player)` gives an element that draws the player. It returns at once, and the
+  picture appears in it when the art has loaded. The game puts it on the page and sizes it. An
+  item that moves, such as a sword that glows, moves here.
+- `await jamma.avatarUrl(player)` gives the same picture as an image's address, for a game
+  that draws on a canvas or runs in an engine. It is a still picture.
+
+`player` is anyone from `jamma.players()` or `jamma.player()`. A player whose avatar is `{}`
+is drawn as the plain character, and an item the script doesn't know is left off, not an
+error.
 
 ### What jamma decides
 
@@ -174,10 +193,18 @@ letters, digits and hyphens, up to 63 characters. The API keeps no list of games
 {
   "id": "plr_2EPRDw3pe1X3GnxBfUpHgo30",
   "nickname": "Comet",
-  "avatar": {},
+  "avatar": {
+    "body": { "item": "body.round", "color": "#c98a5e" },
+    "hair": { "item": "hair.curly", "color": "#4a2f1b" },
+    "top": { "item": "top.tee", "color": "#d62828" },
+    "head": { "item": "head.wizard-hat", "color": "#6a3fa0" },
+    "hand": { "item": "hand.oak-staff" }
+  },
   "timeZone": "America/Chicago"
 }
 ```
+
+`avatar` is what the player wears, described under "Avatars" below.
 
 ### Sessions
 
@@ -298,6 +325,30 @@ Another subject starts the same way, such as `spelling.` or `geography.`. The AP
 skill and keeps no list, so this list is how games agree: a new skill goes here before a game
 sends it, so two games never use different names for the same thing.
 
+### Items
+
+An item is something an avatar wears or holds. Its id is a slot and a name: `head.wizard-hat`,
+`hand.oak-staff`. The slot is the part of the character it goes on, in lowercase letters. The
+name is lowercase letters, digits and hyphens. The whole id is at most 40 characters.
+
+| Slot | Holds |
+|---|---|
+| `body` | The character itself. Its color is the skin |
+| `hair` | A hair style |
+| `face` | An expression: eyes and a mouth |
+| `top` | A shirt, a robe or a jacket |
+| `bottom` | Trousers, shorts or a skirt |
+| `feet` | Shoes or boots |
+| `head` | A hat, a crown or a helmet |
+| `eyes` | Glasses, goggles or a mask |
+| `waist` | A belt |
+| `hand` | Something to hold: a sword, a staff, a wand |
+
+The API takes any slot and any item, and keeps no list of either. This table is how everyone
+agrees on slots: a new one goes here first. The lobby's list, `/avatar/items.json`, is how
+everyone agrees on items. An id is never renamed and never given to a different item, because
+players keep what they wear.
+
 ### Saves
 
 One save per player per game. `data` can be any JSON up to 64 KB, counted as compact UTF-8, and
@@ -344,7 +395,7 @@ is recorded as a session.
 - A device's `name` is `null` until it is named, then 1 to 40 characters. Names may repeat.
   `lastSeenAt` moves on any call that carries the device's cookie, to the second.
 - A nickname is 1 to 20 characters, and no two in the group are the same, whatever the case.
-- An avatar is `{}` until its parts are decided: leave it out, or send `{}`.
+- An avatar is `{}` until the player has dressed: leave it out, or send `{}`. See "Avatars".
 - `timeZone` is a name such as `America/Chicago`, and is `UTC` until set. It decides when a
   player's day starts in reports and leaderboards. Every time sent or received stays UTC.
 - `PUT /profile` records the session with the time the call arrived, so a later
@@ -352,6 +403,57 @@ is recorded as a session.
 - **Joining again.** The cookie runs out after 30 days without a join or a pick. When a call
   answers 401 with "This device hasn't joined the arcade", join again with the same device id
   and try once more.
+
+### Avatars
+
+An avatar says what a player wears: one item in a slot, and a color where the player chose one.
+
+```json
+{
+  "body": { "item": "body.round", "color": "#c98a5e" },
+  "hair": { "item": "hair.curly", "color": "#4a2f1b" },
+  "top": { "item": "top.tee", "color": "#d62828" },
+  "head": { "item": "head.wizard-hat", "color": "#6a3fa0" },
+  "hand": { "item": "hand.oak-staff" }
+}
+```
+
+- Every slot is optional, and `{}` is a player who hasn't dressed yet.
+- `PATCH /players/<player>` with `avatar` replaces the whole avatar. Send every slot the player
+  still wears, and leave a slot out to take its item off.
+- An `item` starts with the name of the slot it is in: `head` holds `head.wizard-hat`, never
+  `hand.oak-staff`.
+- A `color` is `#` and six hex digits, such as `#6a3fa0`. The lobby offers a set to pick from,
+  and any color is taken. Without one, the item keeps the colors it was drawn in.
+- A slot with no `item`, an `item` that isn't shaped like an id or doesn't start with its slot,
+  a `color` that isn't six hex digits, or more than 20 slots is a 422.
+- The API checks the shape and nothing more. It keeps no list of items, and doesn't check that
+  a player has what they wear: the lobby only offers what they have.
+
+### Players and the dressing room
+
+The lobby has two pages for players. The shelf and every game's main menu link to them.
+
+- `/players` shows everyone in the group, drawn, and adds a player: a nickname, then a body,
+  hair and a face. Anyone at home can add one. The lobby sends the browser's time zone with a
+  new player.
+- `/players/<player>` is that player's dressing room. It shows the items in the lobby's list,
+  slot by slot, and the player wears one by picking it. Every change is saved as it is made,
+  with `PATCH /players/<player>`.
+
+`GET /avatar/items.json` is the lobby's list of items, and nothing else keeps one.
+
+```json
+{
+  "items": [
+    { "id": "top.tee", "name": "T-shirt", "free": true },
+    { "id": "head.wizard-hat", "name": "Wizard hat", "free": false }
+  ]
+}
+```
+
+Each has its `id`, the `name` a player sees, and `free`, which is true for an item every player
+starts with. The lobby keeps whatever else it needs to draw one beside those three.
 
 ### The shelf
 
@@ -495,6 +597,5 @@ when it can't. It answers whatever host name it is called by.
 
 Ask before building any of these.
 
-- What an avatar's parts are. Until then it is `{}`
 - Signing in, once the arcade can be reached from outside the home network. Today any browser
   at home can become any device by sending its id to `PUT /devices/<device>`.

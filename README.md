@@ -39,9 +39,11 @@ when a game releases a new version.
 
 ## The lobby
 
-`lobby` is the front page at `/`: the shelf of games, and at `/unsent`, what a device is
-still holding. It also serves `jamma`, the script every game loads, at `/jamma.js`. Its
-files are in `deploy/lobby/`, and it takes every address that conduit and the games don't.
+`lobby` is the front page at `/`: the shelf of games, at `/players`, the players and their
+dressing rooms, and at `/unsent`, what a device is still holding. It also serves `jamma`,
+the script every game loads, at `/jamma.js`, and the list of things an avatar can wear, at
+`/avatar/items.json`. Its files are in `deploy/lobby/`, and it takes every address that
+conduit and the games don't.
 
 The lobby's image doesn't know which games exist. `deploy/lobby/games.json` is mounted
 into it, and it serves that as `/games.json`. Changing the list restarts the lobby with
