@@ -7,8 +7,8 @@ pull request. If something isn't here, it hasn't been decided: ask.
 
 - **A game is its own repository and arrives as a container image.** It can use any engine,
   and nothing here has to know which.
-- **A game's `arcade.json` holds a `title` and a `picture`, nothing else.** A field gets added
-  when something reads it.
+- **A game's `arcade.json` holds a `title`, a `picture` and the `awards` it gives, nothing
+  else.** A field gets added when something reads it.
 - **Games are built for a laptop first and also work on a phone.** WASD or the arrow keys
   move, and a click answers. A tap does both jobs on a phone.
 - **A game cannot reach the network.** The player's browser talks to the API, not the game's
@@ -56,6 +56,15 @@ pull request. If something isn't here, it hasn't been decided: ask.
   without changing anyone's outfit.
 - **conduit records what a player wears and doesn't check they have it.** The lobby only offers
   what they have, which is enough while the arcade is home-only.
+- **Items are won in games or given by a grown-up, and kept forever.** Some are free to
+  everyone from the start. A win is an event in its run, so it traces back to the game and the
+  moment like any other.
+- **A game says what it awards, and for what.** The dressing room shows a locked item with
+  where to win it, which is the reason to go and play.
+- **One card celebrates every award, and `jamma` shows it.** A game picks the moment and draws
+  nothing, so winning an item looks the same everywhere.
+- **A grown-up can give an item, with a note.** It is recorded as a gift, apart from what games
+  award, and can't be taken back.
 
 ## Results
 

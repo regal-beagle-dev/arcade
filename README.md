@@ -13,7 +13,8 @@ A game is its own repository that publishes a container image. The image:
 - serves its files with `Cache-Control: no-cache`, so a new release reaches every device
   the next time the game is opened
 - uses relative links only, because players find it at `/play/<name>/`
-- includes an `arcade.json` with its `title` and a `picture`.
+- includes an `arcade.json` with its `title`, a `picture`, and the `awards` it gives if it
+  gives any.
 
 Then add one file here, and the folder's name becomes the game's:
 
