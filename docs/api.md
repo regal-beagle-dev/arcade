@@ -26,6 +26,7 @@ itself, so it can work with no connection.
 | `evt_` | An event: one thing that happened during a run | Device |
 | `sav_` | One version of a save | Device |
 | `gft_` | A gift: an item a grown-up gave a player on the admin page | API |
+| `pur_` | A purchase: an item a player bought with points | API |
 | `rom_` | A room: one multiplayer match, joined by each player's run (later) | Device |
 
 They chain together: a group owns devices and players, a session is one player on one device,
@@ -45,13 +46,13 @@ same way.
 const { jamma } = await import('/jamma.js').catch(() => ({}));
 
 // The main menu: who is playing?
-const players = await jamma?.players(); // [{ id, nickname, avatar, timeZone }, ...]
+const players = await jamma?.players(); // [{ id, nickname, avatar, timeZone, points }, ...]
 const face = jamma?.avatar(players[0]); // an element that draws them, for the menu
 await jamma?.pick(players[0].id);       // plays as them, in a new session
 jamma?.onIdle(showMainMenu);            // called after 30 minutes with no input
 jamma?.stop();                          // the game's Stop button
 
-const player = await jamma?.player();   // { id, nickname, avatar, timeZone }, or null
+const player = await jamma?.player();   // { id, nickname, avatar, timeZone, points }, or null
 const save = await jamma?.load();       // this player's save in this game, or null
 jamma?.save({ chapter: 'bridge' });
 
@@ -69,6 +70,7 @@ question?.pick('56');                    // second try
 question?.timeUp();                      // or nobody answered
 
 run?.award('head.party-hat');            // they won an item for their avatar
+run?.points(10, 'Found a secret door');  // a bonus, beside what jamma pays itself
 run?.finish({ outcome: 'won', score: 1200, stats: { goblins: 12 } });
 ```
 
@@ -134,6 +136,28 @@ own. The game picks the moment, such as its winning screen.
   "awards": [{ "item": "head.party-hat", "for": "Win a game" }]
 }
 ```
+
+### Points
+
+Playing earns a player points, and points buy items in their dressing room. `jamma` pays them
+itself, for what every game already reports, so no game pays more than another for the same
+work.
+
+| What happened | Points |
+|---|---|
+| A right answer on the first try | 2 |
+| A right answer on a later try | 1 |
+| A run finished `won` | 5, for the first three wins of the player's day in each game |
+
+A game adds a bonus for something of its own with `run.points(points, for)`: a whole number
+from 1 to 100, and a few words a player reads.
+
+- **Points, then finish**, as with an award. The points for a win are recorded just before the
+  `finish` itself.
+- **Three wins a day** goes by this device's own count, and by the player's time zone. A
+  player who changes computers can be paid for more.
+- **With nobody picked**, the points wait in the held run, and go to whoever the run is given
+  to.
 
 ### What jamma decides
 
@@ -226,11 +250,13 @@ letters, digits and hyphens, up to 63 characters. The API keeps no list of games
     "head": { "item": "head.wizard-hat", "color": "#6a3fa0" },
     "hand": { "item": "hand.oak-staff" }
   },
-  "timeZone": "America/Chicago"
+  "timeZone": "America/Chicago",
+  "points": 140
 }
 ```
 
-`avatar` is what the player wears, described under "Avatars" below.
+`avatar` is what the player wears, described under "Avatars" below. `points` is what they have
+left to spend, described under "What a player has".
 
 ### Sessions
 
@@ -313,8 +339,9 @@ The device can forget both kinds: the API has kept every one.
   `at`, is **abandoned**. Late events can still change which it is.
 
 Every event has an `id`, a `seq`, an `at` and a `type`. Four types mean the same thing in
-every game. Reports and leaderboards read `answer` and `finish`, and what a player has reads
-`award`. A game sends only the ones that fit.
+every game, and `jamma` sends a fifth, `points`, as well. Reports and leaderboards read
+`answer` and `finish`, and what a player has reads `award` and `points`. A game sends only the
+ones that fit.
 
 **`answer`**: the player answered a question.
 
@@ -340,6 +367,13 @@ every game. Reports and leaderboards read `answer` and `finish`, and what a play
 | Field | Meaning |
 |---|---|
 | `item` | The item's id, such as `head.party-hat`. See "Items" |
+
+**`points`**: the player earned points.
+
+| Field | Meaning |
+|---|---|
+| `points` | How many: a whole number from 1 to 100 |
+| `for` | What for, in a few words a player reads, such as `Right first time` |
 
 **`finish`**: the run is over. It is always the run's last `seq`.
 
@@ -421,7 +455,8 @@ is recorded as a session.
 | `GET /players` | `{"players": [...]}`, in the order added, each in the same shape as `/profile` |
 | `POST /players` with `nickname`, and `avatar` and `timeZone` if wanted | Adds a player. 201 and the player |
 | `PATCH /players/<player>` with any of those | Changes a player. 200 and the player |
-| `GET /players/<player>/items` | What the player has won or been given. See "What a player has" |
+| `GET /players/<player>/items` | What the player has won, been given or bought. See "What a player has" |
+| `PUT /players/<player>/items/<item>` with `cost` | Buys an item with the player's points. 200 and the item |
 | `PUT /profile` with `id`, `session` | Starts playing as that player, in a new session. 200 and the player |
 | `DELETE /profile` | Stops playing, back to choosing a player. 204 |
 
@@ -473,22 +508,25 @@ The lobby has two pages for players. The shelf and every game's main menu link t
 - `/players/<player>` is that player's dressing room. It shows the items in the lobby's list,
   slot by slot, and the player wears one by picking it. Every change is saved as it is made,
   with `PATCH /players/<player>`. A player can wear the free items and the ones they have. The
-  rest are shown locked, each with the game that awards it and what for, from that game's
-  `arcade.json`.
+  rest are shown locked: one a game awards with that game and what for, from its `arcade.json`,
+  and one with a cost with its cost. A player with enough points buys it there, after being
+  asked once, because it can't be undone.
 
 `GET /avatar/items.json` is the lobby's list of items, and nothing else keeps one.
 
 ```json
 {
   "items": [
-    { "id": "top.tee", "name": "T-shirt", "free": true },
-    { "id": "head.wizard-hat", "name": "Wizard hat", "free": false }
+    { "id": "top.tee", "name": "T-shirt", "cost": 0 },
+    { "id": "head.wizard-hat", "name": "Wizard hat", "cost": 100 },
+    { "id": "head.party-hat", "name": "Party hat", "cost": null }
   ]
 }
 ```
 
-Each has its `id`, the `name` a player sees, and `free`, which is true for an item every player
-starts with. The lobby keeps whatever else it needs to draw one beside those three.
+Each has its `id`, the `name` a player sees, and its `cost` in points. An item that costs 0 is
+free: every player has it from the start. One whose `cost` is `null` can't be bought, only won
+or given. The lobby keeps whatever else it needs to draw one beside those three.
 
 ### What a player has
 
@@ -500,28 +538,54 @@ starts with. The lobby keeps whatever else it needs to draw one beside those thr
     {
       "item": "head.party-hat",
       "at": "2026-12-27T19:02:11Z",
+      "how": "won",
       "game": "tic-tac-toe",
-      "note": null
+      "note": null,
+      "cost": null
     },
     {
       "item": "hand.laser-sword",
       "at": "2026-12-28T15:30:00Z",
+      "how": "given",
       "game": null,
-      "note": "For a whole week of made beds"
+      "note": "For a whole week of made beds",
+      "cost": null
+    },
+    {
+      "item": "head.wizard-hat",
+      "at": "2026-12-29T16:12:40Z",
+      "how": "bought",
+      "game": null,
+      "note": null,
+      "cost": 100
     }
   ]
 }
 ```
 
-- A player has an item from the first `award` event, or the first gift, that names it, and
-  keeps it forever. Each item is listed once, oldest first.
-- `at` is the award's `at`, or when the gift was made. `game` is the game whose run awarded it,
-  and `null` for a gift. `note` is what the grown-up wrote with a gift, and `null` for an award.
+- A player has an item from the first `award` event, gift or purchase that names it, and keeps
+  it forever. Each item is listed once, oldest first.
+- `how` is `won`, `given` or `bought`. `at` is the award's `at`, or when the gift or the
+  purchase was made. `game` is the game whose run awarded it, `note` is what the grown-up wrote
+  with a gift, and `cost` is what was paid. Each is `null` where it doesn't apply.
 - An award counts whatever becomes of its run: complete, incomplete or abandoned. It can arrive
   days late, like any event, and the item appears then.
 - An `award` with no `item`, or one that isn't shaped like an item's id, is kept as an event
   and gives nothing.
 - Free items belong to everyone and are never listed here. The API doesn't know which they are.
+
+**Points.** A player's `points`, wherever a player comes back, is every `points` event in
+their runs added up, less what they have spent.
+
+- A `points` event counts whatever becomes of its run, and from the moment it arrives. One
+  whose `points` isn't a whole number from 1 to 100 is kept and counts for nothing.
+- `PUT /players/<player>/items/<item>` with `{"cost": 100}` buys the item, and answers with it
+  as it is listed above. `cost` is a whole number from 1 to 10000.
+- A player with fewer points than the cost gets a 422 whose sentence says how many they have.
+- Buying an item the player already has, however they got it, changes nothing and costs
+  nothing, so the call is safe to repeat.
+- The API doesn't know what an item costs. It takes the cost the lobby sends, from the lobby's
+  own list. A purchase can't be undone.
 
 ### The shelf
 
@@ -631,7 +695,8 @@ each player's own time zone. Each player appears once, best first, up to 20.
         "id": "plr_2EPRDw3pe1X3GnxBfUpHgo30",
         "nickname": "Comet",
         "avatar": {},
-        "timeZone": "America/Chicago"
+        "timeZone": "America/Chicago",
+        "points": 140
       },
       "value": 1200,
       "at": "2026-12-17T18:44:00Z"
@@ -673,7 +738,5 @@ when it can't. It answers whatever host name it is called by.
 
 Ask before building any of these.
 
-- Points: whether playing also earns a player points to spend on items, who decides what a
-  thing is worth, and what an item costs. Today an item is won in a game or given by a grown-up.
 - Signing in, once the arcade can be reached from outside the home network. Today any browser
   at home can become any device by sending its id to `PUT /devices/<device>`.

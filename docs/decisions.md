@@ -66,6 +66,19 @@ pull request. If something isn't here, it hasn't been decided: ask.
 - **A grown-up can give an item, with a note.** It is recorded as a gift, apart from what games
   award, and can't be taken back.
 
+## Points
+
+- **Playing earns points, and points buy items.** Some items can't be bought, only won or
+  given, so there is always a reason to play a particular game.
+- **`jamma` pays the points, the same in every game.** A game can add a bonus for something of
+  its own, and can't change what an answer or a win is worth.
+- **Practice pays best.** A right answer on the first try pays every time. A win pays for the
+  first three of a player's day in each game, so a quick game can't be played just for points.
+- **Points are recorded as events, when they are earned.** What a player has is those added
+  up, so changing what things pay never changes what a player already earned.
+- **The lobby sets what an item costs, and conduit only checks the player has enough**, as it
+  only checks an avatar's shape. A purchase can't be undone.
+
 ## Results
 
 - **A result records each question, the answer picked, whether it was right and how long it
