@@ -98,6 +98,25 @@ The session ends, and the game shows its menu again, in two ways:
 `jamma.players()` answers from the device's copy when there is no connection, so a kid can
 still pick themselves offline. Without `jamma`, a game skips the menu and plays as nobody.
 
+### Light and dark
+
+The arcade is light or dark as the device is set, and a switch on the lobby's shelf changes it
+for that device. `jamma` carries the choice into every game: when someone has chosen, it sets
+`data-look` to `light` or `dark` on the page's root element. When nobody has, it sets nothing.
+
+So a game's style sheet has both looks, in three steps:
+
+```css
+:root { /* light */ }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-look="light"]) { /* dark */ }
+}
+:root[data-look="dark"] { /* dark */ }
+```
+
+A game's own picture, such as a night sky, stays as the game drew it. The look is for the page
+around it: the menu, the buttons and the words.
+
 ### Drawing a player
 
 A game never reads `avatar` itself. It asks `jamma` for the picture, so every game and the
