@@ -27,6 +27,8 @@ itself, so it can work with no connection.
 | `sav_` | One version of a save | Device |
 | `gft_` | A gift: an item a grown-up gave a player on the admin page | API |
 | `pur_` | A purchase: an item a player bought with points | API |
+| `set_` | A setting: one value a grown-up changed | API |
+| `wpn_` | A wrong PIN: one try at a grown-up's PIN that wasn't one | API |
 | `rom_` | A room: one multiplayer match, joined by each player's run (later) | Device |
 
 They chain together: a group owns devices and players, a session is one player on one device,
@@ -55,6 +57,7 @@ jamma?.stop();                          // the game's Stop button
 const player = await jamma?.player();   // { id, nickname, avatar, timeZone, points }, or null
 const save = await jamma?.load();       // this player's save in this game, or null
 jamma?.save({ chapter: 'bridge' });
+const settings = await jamma?.settings(); // { 'speed.divide': 'fast' }, as a grown-up set them
 
 const run = jamma?.start({ version: 'v1.0.1' });
 run?.level('maze', 'started');
@@ -162,21 +165,68 @@ Playing earns a player points, and points buy items in their dressing room. `jam
 itself, for what every game already reports, so no game pays more than another for the same
 work.
 
-| What happened | Points |
-|---|---|
-| A right answer on the first try | 2 |
-| A right answer on a later try | 1 |
-| A run finished `won` | 5, for the first three wins of the player's day in each game |
+| What happened | Points | The arcade's setting |
+|---|---|---|
+| A right answer on the first try | 2 | `points.first-try` |
+| A right answer on a later try | 1 | `points.later-try` |
+| A run finished `won` | 5 | `points.win` |
+| How many wins are paid for, in a player's day in each game | 3 | `points.wins-a-day` |
+
+Those are what playing pays until a grown-up changes them: each is one of the arcade's own
+settings, described under "Grown-ups' settings". The first three are whole numbers from 0 to
+100, and the last from 0 to 20. One set to 0 pays nothing, and records no event. `jamma` uses
+the newest it has heard, from this device's copy when there is no connection, and the
+numbers above for anything that doesn't fit.
 
 A game adds a bonus for something of its own with `run.points(points, for)`: a whole number
 from 1 to 100, and a few words a player reads.
 
 - **Points, then finish**, as with an award. The points for a win are recorded just before the
   `finish` itself.
-- **Three wins a day** goes by this device's own count, and by the player's time zone. A
-  player who changes computers can be paid for more.
+- **Wins a day** goes by this device's own count, and by the player's time zone. A player
+  who changes computers can be paid for more.
 - **With nobody picked**, the points wait in the held run, and go to whoever the run is given
   to.
+
+### What a grown-up adjusts
+
+A grown-up can adjust a game from inside the arcade: how fast the stars fall, or how many
+questions make a round. The game says what can be adjusted, in its `arcade.json`, and reads
+the values with `jamma.settings()`. It draws nothing for this: the lobby's page for grown-ups
+shows every game's settings, behind a PIN, and a game links to it.
+
+```json
+{
+  "title": "Catch the Answer",
+  "picture": "picture.svg",
+  "settings": [
+    {
+      "key": "speed.divide",
+      "name": "Dividing: how fast the stars fall",
+      "choices": ["slow", "normal", "fast"],
+      "default": "normal"
+    },
+    { "key": "questions", "name": "Questions in a round", "min": 5, "max": 20, "default": 10 }
+  ]
+}
+```
+
+- **A setting is a choice or a whole number.** One with `choices` is one of those words, and
+  a grown-up sees them as they are written. One with `min` and `max` is a whole number
+  between them. `name` is what a grown-up reads, and `default` is what the game does until
+  someone changes it.
+- **A `key`** is lowercase letters and digits, in parts joined by dots or hyphens, up to 60
+  characters. Never rename one: what a grown-up set under the old key is no longer read.
+- **`await jamma.settings()`** gives every setting the game declares, by its key, at the
+  value a grown-up chose or at its `default`: `{ "speed.divide": "fast", "questions": 10 }`.
+  A value that no longer fits, such as a choice the game has dropped, comes back as the
+  default.
+- **A setting is for everyone who plays the game**, not for one player.
+- **Ask when a round starts, not once.** A change is there the next time the game asks. Like
+  `jamma.players()`, it answers from the device's copy when the API is slow or away, and
+  with the defaults when the device has none.
+- **A game links to the grown-ups' page** from its own settings, at
+  `/grown-ups#<game>`, which opens on that game.
 
 ### What jamma decides
 
@@ -240,11 +290,11 @@ waiting room, not a store.
 | Status | Meaning |
 |---|---|
 | 401 | This device hasn't joined, or nobody is playing on it. The sentence says which |
-| 403 | A write from another site, or with no `Origin` |
+| 403 | A write from another site, or with no `Origin`. Or a PIN that isn't a grown-up's |
 | 404 | No such thing, or it belongs to another group |
-| 413 | Too big: more than 100 events, a body over 1 MB, or a save over 64 KB |
+| 413 | Too big: more than 100 events or settings, a body over 1 MB, or a save over 64 KB |
 | 422 | The request doesn't match this page |
-| 429 | Too many tries; wait the number of seconds in `Retry-After`. Nothing sends this yet |
+| 429 | Too many wrong PINs; wait the number of seconds in `Retry-After` |
 
 New fields can appear in a response at any time, so ignore ones you don't know. Removing or
 changing a field means `/api/v2/`.
@@ -519,7 +569,8 @@ An avatar says what a player wears: one item in a slot, and a color where the pl
 
 ### Players and the dressing room
 
-The lobby has two pages for players. The shelf and every game's main menu link to them.
+The lobby has two pages for players, and one for grown-ups. The shelf and every game's main
+menu link to the players' pages, and the shelf links to the grown-ups'.
 
 - `/players` shows everyone in the group, drawn, and adds a player: a nickname, then a body,
   hair and a face. Anyone at home can add one. The lobby sends the browser's time zone with a
@@ -530,6 +581,8 @@ The lobby has two pages for players. The shelf and every game's main menu link t
   rest are shown locked: one a game awards with that game and what for, from its `arcade.json`,
   and one with a cost with its cost. A player with enough points buys it there, after being
   asked once, because it can't be undone.
+- `/grown-ups` is where a grown-up adjusts the arcade, behind their PIN. See "Grown-ups'
+  settings".
 
 `GET /avatar/items.json` is the lobby's list of items, and nothing else keeps one.
 
@@ -546,6 +599,9 @@ The lobby has two pages for players. The shelf and every game's main menu link t
 Each has its `id`, the `name` a player sees, and its `cost` in points. An item that costs 0 is
 free: every player has it from the start. One whose `cost` is `null` can't be bought, only won
 or given. The lobby keeps whatever else it needs to draw one beside those three.
+
+The list holds each cost as the lobby shipped it. A grown-up can change one, and the dressing
+room then goes by theirs: see "Grown-ups' settings".
 
 ### What a player has
 
@@ -606,6 +662,76 @@ their runs added up, less what they have spent.
 - The API doesn't know what an item costs. It takes the cost the lobby sends, from the lobby's
   own list. A purchase can't be undone.
 
+### Grown-ups' settings
+
+A grown-up changes how the arcade behaves from inside it, with no new release and no visit to
+the admin page: what playing pays, what an item costs, and whatever a game says can be
+adjusted. The lobby's page for it is `/grown-ups`, behind a PIN.
+
+| Call | Does |
+|---|---|
+| `POST /pin` with `pin` | Says whose PIN it is. 200 and `{"name": "sam"}` |
+| `GET /settings` | The arcade's own settings that a grown-up has changed |
+| `PATCH /settings` with `pin` and `settings` | Changes some of them. 200 and all of them |
+| `GET /games/<game>/settings` | One game's settings that a grown-up has changed |
+| `PATCH /games/<game>/settings` with `pin` and `settings` | Changes some of them. 200 and all of them |
+
+```json
+{
+  "pin": "4071",
+  "settings": { "points.win": 10, "cost.head.wizard-hat": 80, "points.later-try": null }
+}
+```
+
+```json
+{ "settings": { "points.win": 10, "cost.head.wizard-hat": 80 } }
+```
+
+- **The API keeps what was changed, and nothing else.** A setting nobody has changed isn't
+  listed, and whoever reads it uses their own default. The API keeps no list of settings, as
+  it keeps none of items: it takes any key, and checks only the shape.
+- **A key** is lowercase letters and digits, in parts joined by dots or hyphens, up to 60
+  characters. **A value** is a whole number from -1000000 to 1000000, or text of 1 to 40
+  characters. Anything else is a 422, and nothing in that call is changed.
+- **`null` puts a setting back.** It is then no longer listed.
+- **A change names only what it changes**, up to 100 settings in one call. The rest stay as
+  they were.
+- **Reading needs no PIN.** Every device reads them, to know what to pay and what to charge.
+- **Every change is kept**, with who made it and when, and the admin page lists them. The
+  value in force is the latest.
+
+**The PIN.** Each admin sets their own on the admin page: 4 to 8 digits, and no two admins
+have the same one, so a PIN says who is changing things. A user who isn't an admin, or is
+switched off, has none that works.
+
+- `POST /pin` is how the lobby's page asks before it shows anything. `name` is the name that
+  admin signs in with.
+- A `pin` that isn't 4 to 8 digits is a 422. One that is no admin's is a 403, on any of the
+  three calls that take one.
+- **Five wrong PINs in ten minutes lock every PIN**, right or wrong, with a 429, until the
+  oldest of the five is ten minutes old. `Retry-After` says how many seconds that is. The
+  count is the whole group's, because a device is free to call itself another.
+- The PIN only opens these settings. The admin page still needs its password.
+
+**The arcade's own settings** are these, and the lobby's page offers each with the range it
+can take. The lobby and `jamma` ignore a value that doesn't fit, and use what they shipped
+with.
+
+| Key | Means | Until changed |
+|---|---|---|
+| `points.first-try`, `points.later-try`, `points.win` | What playing pays, from 0 to 100. See "Points" | 2, 1 and 5 |
+| `points.wins-a-day` | How many wins are paid for in a player's day in each game, from 0 to 20 | 3 |
+| `cost.<item>`, such as `cost.head.wizard-hat` | What that item costs, from 0 to 10000. 0 makes it free for everyone | Its `cost` in `/avatar/items.json` |
+
+- The page offers a cost for each item that has one in the lobby's list. A free item, and
+  one that can only be won or given, stay as they are.
+- A new cost is for whoever buys next. What a player already paid, and already earned,
+  doesn't change.
+
+**A game's settings** are whatever its `arcade.json` declares, described under "What a
+grown-up adjusts". The page shows each game's, with its `name`, and offers only what the game
+says fits.
+
 ### The shelf
 
 The lobby's front page lists the games. It doesn't ask who is playing: each game does.
@@ -614,9 +740,9 @@ The lobby's front page lists the games. It doesn't ask who is playing: each game
   folder, in the order they go on the shelf. It is `deploy/lobby/games.json` in this
   repository, and nothing else keeps a list of games.
 - `GET /play/<game>/arcade.json` is what a game says about itself: its `title`, a
-  `picture` whose address is taken from the game's own folder, and the `awards` it gives. A
-  game without one is on the shelf under its folder's name, and awards nothing the dressing
-  room can point to.
+  `picture` whose address is taken from the game's own folder, the `awards` it gives and the
+  `settings` a grown-up can adjust. A game without one is on the shelf under its folder's
+  name, awards nothing the dressing room can point to, and has nothing to adjust.
 
 ### What a device is still holding
 
@@ -644,6 +770,9 @@ A grown-up can give a player an item there, with a note saying what for. The pag
 items in `/avatar/items.json` by name, and the API itself still checks only the id's shape. The
 player's dressing room shows the same "You unlocked" card for it that a game shows for an
 award, with the note. A gift can't be taken back.
+
+An admin sets their PIN on their own user's page there, and it is never shown again. Every
+change made to a setting is listed, with who made it, and can only be read.
 
 ### Reports
 
@@ -752,6 +881,8 @@ when it can't. It answers whatever host name it is called by.
   needed.
 - **A game's own name for an item.** A game shows an item it awards under a name of its own,
   kept in that game's `arcade.json`, not in the lobby's list.
+- **A setting for one player.** A grown-up makes a game faster for one kid and not another.
+  Today a setting is for everyone.
 
 ## Not decided
 
