@@ -13,8 +13,8 @@ A game is its own repository that publishes a container image. The image:
 - serves its files with `Cache-Control: no-cache`, so a new release reaches every device
   the next time the game is opened
 - uses relative links only, because players find it at `/play/<name>/`
-- includes an `arcade.json` with its `title`, a `picture`, and the `awards` it gives if it
-  gives any
+- includes an `arcade.json` with its `title`, a `picture`, the `awards` it gives if it
+  gives any, and the `settings` a grown-up can adjust if it has any
 - has a light look and a dark one, chosen the way [the contract](docs/api.md) says, so it
   matches the lobby.
 
@@ -43,10 +43,10 @@ when a game releases a new version.
 ## The lobby
 
 `lobby` is the front page at `/`: the shelf of games, at `/players`, the players and their
-dressing rooms, and at `/unsent`, what a device is still holding. It also serves `jamma`,
-the script every game loads, at `/jamma.js`, and the list of things an avatar can wear, at
-`/avatar/items.json`. Its files are in `deploy/lobby/`, and it takes every address that
-conduit and the games don't.
+dressing rooms, at `/grown-ups`, what a grown-up can adjust, and at `/unsent`, what a device
+is still holding. It also serves `jamma`, the script every game loads, at `/jamma.js`, and
+the list of things an avatar can wear, at `/avatar/items.json`. Its files are in
+`deploy/lobby/`, and it takes every address that conduit and the games don't.
 
 The lobby's image doesn't know which games exist. `deploy/lobby/games.json` is mounted
 into it, and it serves that as `/games.json`. Changing the list restarts the lobby with

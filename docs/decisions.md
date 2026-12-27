@@ -7,8 +7,9 @@ pull request. If something isn't here, it hasn't been decided: ask.
 
 - **A game is its own repository and arrives as a container image.** It can use any engine,
   and nothing here has to know which.
-- **A game's `arcade.json` holds a `title`, a `picture` and the `awards` it gives, nothing
-  else.** A field gets added when something reads it.
+- **A game's `arcade.json` holds a `title`, a `picture`, the `awards` it gives and the
+  `settings` a grown-up can adjust, nothing else.** A field gets added when something reads
+  it.
 - **Games are built for a laptop first and also work on a phone.** WASD or the arrow keys
   move, and a click answers. A tap does both jobs on a phone.
 - **A game cannot reach the network.** The player's browser talks to the API, not the game's
@@ -81,6 +82,26 @@ pull request. If something isn't here, it hasn't been decided: ask.
   up, so changing what things pay never changes what a player already earned.
 - **The lobby sets what an item costs, and conduit only checks the player has enough**, as it
   only checks an avatar's shape. A purchase can't be undone.
+
+## Grown-ups' settings
+
+- **A grown-up adjusts the arcade from inside it.** What playing pays, what an item costs and
+  how hard a game is are changed on a page in the lobby, and are in force at once. None of
+  them needs a new release.
+- **A PIN opens that page, and each PIN is one admin's.** It is short because it is typed on
+  a shared computer, often with a kid watching, so it opens the settings and nothing else.
+  The admin page keeps its password.
+- **Five wrong PINs lock them all for a while.** A kid can guess, and can't guess ten
+  thousand times.
+- **A game says what can be adjusted, and the lobby draws it.** Every game gets the same
+  page, and a game only reads the values.
+- **conduit keeps what was changed and no list of what a setting means**, as it keeps none of
+  items, games or skills. The lobby knows the arcade's own, and each game knows its own.
+- **Only what a grown-up changed is stored.** Everything else follows what the lobby or the
+  game shipped with, so a new default reaches everyone who never touched it.
+- **Every change is kept, with who made it.** The value in force is the latest, and the rest
+  is the history.
+- **A setting is for everyone.** One for a single player can come later.
 
 ## Results
 
