@@ -259,8 +259,9 @@ const question = run?.ask({ ...asked, seconds: 9 });
   set them, then everyone's, then the arcade's defaults. Like `jamma.settings()`, it answers
   from the device's copy when the API is slow or away. Ask as a round starts, not once.
 - **`math.skills`** lists the skills that are on for that player, in the order to offer them,
-  each with the `name` and `sign` a player sees. A game offers only these. If a grown-up has
-  turned every skill off, all of them are listed, so a game always has something to ask.
+  each with the `name` and `sign` a player sees. A game offers only these, and `math.ask`
+  gives `null` for any other. If a grown-up has turned every skill off, the four that ship
+  on are listed, so a game always has something to ask.
 - **`math.ask(skill)`** makes one question at once, with nothing to wait for: the `skill`, the
   `question` as the player sees it, the `choices` in a mixed order, and the `correct` one.
   It is the shape `run.ask` takes. A skill `jamma` doesn't know gives `null`.
@@ -272,7 +273,7 @@ const question = run?.ask({ ...asked, seconds: 9 });
   asked within 5, and one who has none of those tables gets `null`. So a game can tell which
   of its own challenges a player is ready for.
 - **Every question comes with the words to say**, as `say`: `3 plus 4`, `9 take away 4`,
-  `7 times 8`, `12 shared by 3`, `How many?`. `math.say(asked)` speaks them aloud in the
+  `7 times 8`, `12 divided by 3`, `How many?`. `math.say(asked)` speaks them aloud in the
   browser's own voice when a grown-up has turned that on for the player, and does nothing
   when they haven't. A game calls it as it shows the question.
 - **A counting question** is `math.count`. Its `question` is that many dots, such as
