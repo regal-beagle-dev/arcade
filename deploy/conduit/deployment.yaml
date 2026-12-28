@@ -45,7 +45,7 @@ spec:
               drop: [ALL]
       containers:
         - name: conduit
-          image: ghcr.io/regal-beagle-dev/conduit:v1.3.0
+          image: ghcr.io/regal-beagle-dev/conduit:v1.4.0
           env:
             - name: DATABASE_PASSWORD
               valueFrom:
