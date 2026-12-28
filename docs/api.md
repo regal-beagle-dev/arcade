@@ -92,6 +92,8 @@ begins fresh, and its next `save` becomes the current one.
 The menu draws each player with `jamma.avatar`, and links to `/players`, the lobby's page for
 adding one, for a kid who isn't on it yet.
 
+Every screen of a game, the menu included, shows "Back to the arcade", a link to `/`.
+
 The session ends, and the game shows its menu again, in two ways:
 
 - **Stop.** The game's own Stop button calls `jamma.stop()`.

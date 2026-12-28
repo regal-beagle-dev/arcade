@@ -16,7 +16,8 @@ A game is its own repository that publishes a container image. The image:
 - includes an `arcade.json` with its `title`, a `picture`, the `awards` it gives if it
   gives any, and the `settings` a grown-up can adjust if it has any
 - has a light look and a dark one, chosen the way [the contract](docs/api.md) says, so it
-  matches the lobby.
+  matches the lobby
+- shows "Back to the arcade", a link to `/`, under every screen.
 
 Then add one file here, and the folder's name becomes the game's:
 
