@@ -58,6 +58,7 @@ const player = await jamma?.player();   // { id, nickname, avatar, timeZone, poi
 const save = await jamma?.load();       // this player's save in this game, or null
 jamma?.save({ chapter: 'bridge' });
 const settings = await jamma?.settings(); // { 'speed.divide': 'fast' }, as a grown-up set them
+const math = await jamma?.math();         // the math facts whoever is playing practices
 
 const run = jamma?.start({ version: 'v1.0.1' });
 run?.level('maze', 'started');
@@ -67,6 +68,7 @@ const question = run?.ask({
   question: '7 × 8',
   choices: ['54', '56', '63', '48'],
   correct: '56',
+  seconds: 9,                            // how long they have, if the game gives a time
 });
 question?.pick('54');                    // first try
 question?.pick('56');                    // second try
@@ -171,14 +173,22 @@ work.
 |---|---|---|
 | A right answer on the first try | 2 | `points.first-try` |
 | A right answer on a later try | 1 | `points.later-try` |
+| A fast right answer on the first try | 1 more for every 10 seconds left | `points.seconds-a-bonus` |
 | A run finished `won` | 5 | `points.win` |
 | How many wins are paid for, in a player's day in each game | 3 | `points.wins-a-day` |
 
 Those are what playing pays until a grown-up changes them: each is one of the arcade's own
-settings, described under "Grown-ups' settings". The first three are whole numbers from 0 to
-100, and the last from 0 to 20. One set to 0 pays nothing, and records no event. `jamma` uses
-the newest it has heard, from this device's copy when there is no connection, and the
-numbers above for anything that doesn't fit.
+settings, described under "Grown-ups' settings". The first two and a win are whole numbers
+from 0 to 100, and the wins in a day from 0 to 20. One set to 0 pays nothing, and records no
+event. `jamma` uses the newest it has heard, from this device's copy when there is no
+connection, and the numbers above for anything that doesn't fit.
+
+**The bonus for speed** is the points for the right answer, plus the seconds that were left
+divided by `points.seconds-a-bonus`, rounded to the nearest whole number. It is paid only when
+the game said how long the player had, as `seconds` on `run.ask`, and only for a right answer
+on the first try. With 9 seconds to answer and 7 left, that is 2 points and 1 more. The
+setting is a whole number from 0 to 60, and 0 turns the bonus off. It is recorded as a
+`points` event of its own, for "Fast answer", straight after the one for the answer.
 
 A game adds a bonus for something of its own with `run.points(points, for)`: a whole number
 from 1 to 100, and a few words a player reads.
@@ -213,22 +223,55 @@ shows every game's settings, behind a PIN, and a game links to it.
 }
 ```
 
-- **A setting is a choice or a whole number.** One with `choices` is one of those words, and
-  a grown-up sees them as they are written. One with `min` and `max` is a whole number
-  between them. `name` is what a grown-up reads, and `default` is what the game does until
-  someone changes it.
+- **A setting is a choice, several of a set, or a whole number.** One with `choices` is one
+  of those words, and a grown-up sees them as they are written. With `"several": true` beside
+  the choices it is any number of them, at least one, and its `default` is a list. One with
+  `min` and `max` is a whole number between them. `name` is what a grown-up reads, and
+  `default` is what the game does until someone changes it.
 - **A `key`** is lowercase letters and digits, in parts joined by dots or hyphens, up to 60
   characters. Never rename one: what a grown-up set under the old key is no longer read.
 - **`await jamma.settings()`** gives every setting the game declares, by its key, at the
   value a grown-up chose or at its `default`: `{ "speed.divide": "fast", "questions": 10 }`.
-  A value that no longer fits, such as a choice the game has dropped, comes back as the
-  default.
-- **A setting is for everyone who plays the game**, not for one player.
+  A "several" setting comes as a list. A value that no longer fits, such as a choice the
+  game has dropped, comes back as the default.
+- **A setting is for everyone, or for one player.** A grown-up can set either. The game is
+  given the value for whoever is playing: their own where they have one, then everyone's,
+  then the default. With nobody picked it is everyone's.
 - **Ask when a round starts, not once.** A change is there the next time the game asks. Like
   `jamma.players()`, it answers from the device's copy when the API is slow or away, and
   with the defaults when the device has none.
 - **A game links to the grown-ups' page** from its own settings, at
   `/grown-ups#<game>`, which opens on that game.
+
+### Math facts
+
+`jamma` makes the questions for math, so every game asks the same facts the same way, and a
+grown-up sets in one place which facts each player practices.
+
+```js
+const math = await jamma?.math();        // asked once, as a round starts
+math.skills;                             // [{ skill: 'math.add', name: 'Adding', sign: '+' }, ...]
+const asked = math.ask('math.multiply'); // { skill, question: '7 × 8', choices: [...], correct: '56' }
+const question = run?.ask({ ...asked, seconds: 9 });
+```
+
+- **`await jamma.math()`** gives the facts for whoever is playing: their own where a grown-up
+  set them, then everyone's, then the arcade's defaults. Like `jamma.settings()`, it answers
+  from the device's copy when the API is slow or away. Ask as a round starts, not once.
+- **`math.skills`** lists the skills that are on for that player, in the order to offer them,
+  each with the `name` and `sign` a player sees. A game offers only these. If a grown-up has
+  turned every skill off, all of them are listed, so a game always has something to ask.
+- **`math.ask(skill)`** makes one question at once, with nothing to wait for: the `skill`, the
+  `question` as the player sees it, four `choices` in a mixed order, and the `correct` one.
+  It is the shape `run.ask` takes. `math.ask(skill, { choices: 3 })` gives another number of
+  choices, from 2 to 4. A skill `jamma` doesn't know gives `null`.
+- **The wrong answers are real mistakes**: one more or one less, the next number in the times
+  table, the sum where the product was asked for. So what a player picks by mistake says what
+  they are mixing up.
+- **A game's level never changes which facts are asked.** It changes what the game does with
+  them: how fast, how many, how long. The numbers come from the player's facts.
+
+Which facts are asked is under "Grown-ups' settings".
 
 ### What jamma decides
 
@@ -420,6 +463,7 @@ ones that fit.
 |---|---|
 | `skill` | What it practices. See below |
 | `question` | What was asked, as the player saw it |
+| `seconds` | How long the player had to answer, if the game gave a time. Left out if it didn't |
 | `choices` | Every choice offered, in the order shown |
 | `correct` | The right choice |
 | `picked` | The choice they made, or `null` if time ran out |
@@ -673,10 +717,14 @@ adjusted. The lobby's page for it is `/grown-ups`, behind a PIN.
 | Call | Does |
 |---|---|
 | `POST /pin` with `pin` | Says whose PIN it is. 200 and `{"name": "sam"}` |
-| `GET /settings` | The arcade's own settings that a grown-up has changed |
+| `GET /settings` | The arcade's own settings that a grown-up has changed, for everyone |
 | `PATCH /settings` with `pin` and `settings` | Changes some of them. 200 and all of them |
-| `GET /games/<game>/settings` | One game's settings that a grown-up has changed |
+| `GET /games/<game>/settings` | One game's settings that a grown-up has changed, for everyone |
 | `PATCH /games/<game>/settings` with `pin` and `settings` | Changes some of them. 200 and all of them |
+| `GET /players/<player>/settings` | The arcade's own settings changed for that one player |
+| `PATCH /players/<player>/settings` with `pin` and `settings` | Changes some of them. 200 and all of them |
+| `GET /players/<player>/games/<game>/settings` | One game's settings changed for that one player |
+| `PATCH /players/<player>/games/<game>/settings` with `pin` and `settings` | Changes some of them. 200 and all of them |
 
 ```json
 {
@@ -693,8 +741,14 @@ adjusted. The lobby's page for it is `/grown-ups`, behind a PIN.
   listed, and whoever reads it uses their own default. The API keeps no list of settings, as
   it keeps none of items: it takes any key, and checks only the shape.
 - **A key** is lowercase letters and digits, in parts joined by dots or hyphens, up to 60
-  characters. **A value** is a whole number from -1000000 to 1000000, or text of 1 to 40
+  characters. **A value** is a whole number from -1000000 to 1000000, or text of 1 to 200
   characters. Anything else is a 422, and nothing in that call is changed.
+- **A setting is for everyone or for one player**, and the API keeps the two apart. The
+  calls under `/players/<player>/` hold only what was changed for that player, and the others
+  only what was changed for everyone. Nothing is merged here: whoever reads a setting for a
+  player takes the player's own, then everyone's, then its default.
+- **Several of a set are kept as one text**, the chosen words joined by commas, such as
+  `"2,5,10"`. So no choice of such a setting has a comma in it.
 - **`null` puts a setting back.** It is then no longer listed.
 - **A change names only what it changes**, up to 100 settings in one call. The rest stay as
   they were.
@@ -723,8 +777,14 @@ with.
 |---|---|---|
 | `points.first-try`, `points.later-try`, `points.win` | What playing pays, from 0 to 100. See "Points" | 2, 1 and 5 |
 | `points.wins-a-day` | How many wins are paid for in a player's day in each game, from 0 to 20 | 3 |
+| `points.seconds-a-bonus` | How many seconds left earn one more point for a fast answer, from 0 to 60. 0 pays no bonus | 10 |
+| `math.add`, `math.subtract`, `math.multiply`, `math.divide` | Whether that skill is asked: `on` or `off` | `on` |
+| `math.add.up-to`, `math.subtract.up-to` | The largest number in a sum or a take-away: `10`, `20`, `50` or `100` | `20` |
+| `math.multiply.tables`, `math.divide.tables` | Which times tables are asked: several of `1` to `12` | `1` to `10` |
 | `cost.<item>`, such as `cost.head.wizard-hat` | What that item costs, from 0 to 10000. 0 makes it free for everyone | Its `cost` in `/avatar/items.json` |
 
+- What playing pays and what items cost are for everyone. The math facts are for everyone
+  or for one player, so a six-year-old and a ten-year-old each practice their own.
 - The page offers a cost for each item that has one in the lobby's list. A free item, and
   one that can only be won or given, stay as they are.
 - A new cost is for whoever buys next. What a player already paid, and already earned,
@@ -732,7 +792,12 @@ with.
 
 **A game's settings** are whatever its `arcade.json` declares, described under "What a
 grown-up adjusts". The page shows each game's, with its `name`, and offers only what the game
-says fits.
+says fits. Each can be set for everyone or for one player.
+
+**The page has three parts**, so learning is easy to find among the games: Learning, with the
+math facts for each player; Points and prizes, with what playing pays and what items cost;
+and Games, with each game's own settings. `/grown-ups#learning` opens on the first, and
+`/grown-ups#<game>` on that game.
 
 ### The shelf
 
@@ -883,8 +948,8 @@ when it can't. It answers whatever host name it is called by.
   needed.
 - **A game's own name for an item.** A game shows an item it awards under a name of its own,
   kept in that game's `arcade.json`, not in the lobby's list.
-- **A setting for one player.** A grown-up makes a game faster for one kid and not another.
-  Today a setting is for everyone.
+- **Practicing what a player misses.** `jamma` asks more often the facts a player gets
+  wrong, from the answers the arcade already keeps.
 
 ## Not decided
 
