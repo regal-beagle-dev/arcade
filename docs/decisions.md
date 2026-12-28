@@ -116,6 +116,14 @@ pull request. If something isn't here, it hasn't been decided: ask.
   with games just for fun, and what a kid practices shouldn't be buried among the fun ones.
 - **A fast right answer pays a little more.** The bonus is by the seconds left, so it rewards
   knowing a fact, and it is small beside the points for being right.
+- **A kid who can't read yet can still play.** Counting is a skill of its own, sums start at
+  5, a question can be read aloud, and the clock can be turned off, each for one player. They
+  are the arcade's settings, so every math game follows them, not one game's.
+- **Counting is off until a grown-up turns it on.** It is for the youngest, and a
+  nine-year-old shouldn't be offered it by default.
+- **A game narrows the facts and never widens them.** A game can ask for a smaller sum or
+  for certain tables, to fit a challenge of its own, but only within what a grown-up set for
+  that player.
 
 ## Results
 
