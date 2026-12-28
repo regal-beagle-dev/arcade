@@ -104,7 +104,18 @@ pull request. If something isn't here, it hasn't been decided: ask.
   game shipped with, so a new default reaches everyone who never touched it.
 - **Every change is kept, with who made it.** The value in force is the latest, and the rest
   is the history.
-- **A setting is for everyone.** One for a single player can come later.
+- **A setting is for everyone or for one player.** A six-year-old and a ten-year-old share
+  the arcade and need different things from it. A player's own value wins, then everyone's,
+  then what shipped.
+- **`jamma` makes the math questions, and a grown-up sets which facts each player
+  practices.** Every math game then asks the same facts the same way, and the choice is made
+  once, under Learning, not game by game.
+- **A game's level changes speed, never the numbers.** The numbers are the player's facts,
+  which a grown-up chose. A level makes the same facts harder to answer in time.
+- **Learning has its own door on the grown-ups' page.** The arcade mixes games that teach
+  with games just for fun, and what a kid practices shouldn't be buried among the fun ones.
+- **A fast right answer pays a little more.** The bonus is by the seconds left, so it rewards
+  knowing a fact, and it is small beside the points for being right.
 
 ## Results
 

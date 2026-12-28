@@ -65,6 +65,68 @@ A new release is a pull request here that raises its image tag in
 A new release is a pull request here that raises its image tag in
 `deploy/conduit/deployment.yaml`. The new version upgrades the database as it starts.
 
+## Check a deploy
+
+Merging a pull request here is the deploy. Argo CD looks at this repository every few
+minutes and makes the cluster match it. To see that it did, sign in to the node that runs the
+cluster and ask:
+
+```sh
+kubectl -n argocd get applications
+```
+
+```
+NAME                    SYNC STATUS   HEALTH STATUS
+arcade                  Synced        Healthy
+conduit                 Synced        Healthy
+game-catch-the-answer   Synced        Healthy
+game-keepy-uppy         Synced        Healthy
+game-tic-tac-toe        Synced        Healthy
+lobby                   Synced        Healthy
+```
+
+Every line should say `Synced` and `Healthy`. Each game is `game-` and its folder's name.
+The same list, with pictures, is at `https://argo.regalbeagle.dev`.
+
+To see which version of each thing is running:
+
+```sh
+kubectl -n arcade get deployments \
+  -o custom-columns='NAME:.metadata.name,IMAGE:.spec.template.spec.containers[*].image,READY:.status.readyReplicas'
+```
+
+The `IMAGE` column should end in the tag the pull request named, and `READY` should be 1.
+
+What the other words mean, and what to do:
+
+| It says | It means | Do |
+|---|---|---|
+| `OutOfSync` | Argo CD hasn't caught up with the merge yet | Wait three minutes and ask again, or tell it to look now, below |
+| `Progressing` | The new version is starting | Wait a minute and ask again |
+| `Degraded` | The new version can't start | Look at its pods, below. The lobby and the games keep serving the old version meanwhile; conduit does not |
+| `Missing` | Something this repository names isn't in the cluster | Look at the app in Argo CD's own page, which says what |
+
+To tell Argo CD to look now, name the app:
+
+```sh
+kubectl -n argocd annotate application lobby argocd.argoproj.io/refresh=normal --overwrite
+```
+
+When something won't start, these say why:
+
+```sh
+kubectl -n arcade get pods
+kubectl -n arcade describe pod <a pod's name from that list>
+kubectl -n arcade logs deployment/lobby
+```
+
+`ImagePullBackOff` in the list of pods means the image isn't there to pull: the release
+hasn't finished publishing, the tag is misspelled, or the package isn't public. The other
+deployments are `conduit` and `game-<name>`, and conduit's database is the pod `conduit-db-0`.
+
+conduit is the one that stops before its new version starts, so the arcade's API is away for
+a few seconds while it deploys. Everything else swaps over without a gap.
+
 ## What the lab provides
 
 [the-place-lab](https://github.com/regal-beagle-dev/the-place-lab) sets these up, and nothing
