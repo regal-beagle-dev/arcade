@@ -12,6 +12,9 @@ pull request. If something isn't here, it hasn't been decided: ask.
   it.
 - **Games are built for a laptop first and also work on a phone.** WASD or the arrow keys
   move, and a click answers. A tap does both jobs on a phone.
+- **Every screen of a game has a way back to the arcade.** A button under the game, "Back to
+  the arcade", leads to the lobby, on the menu and while playing. It is never only inside a
+  settings box, where nobody looks for it.
 - **A game cannot reach the network.** The player's browser talks to the API, not the game's
   container.
 - **All games share one address.** Signing in once covers every game. A game can therefore act
