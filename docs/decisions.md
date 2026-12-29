@@ -72,6 +72,11 @@ pull request. If something isn't here, it hasn't been decided: ask.
   nothing, so winning an item looks the same everywhere.
 - **A grown-up can give an item, with a note.** It is recorded as a gift, apart from what games
   award, and can't be taken back.
+- **Socks are a slot of their own.** They go on under the shoes and under long trousers, so
+  whether they show depends on what else is worn, the way it does on a person.
+- **A new item can ship hidden, and a grown-up lets it out.** New clothes arrive with a
+  release, and a grown-up chooses when each one appears in the dressing room. Hiding is only
+  about what is offered: a player who has a hidden item keeps it and still sees it.
 
 ## Points
 
