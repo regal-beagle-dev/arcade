@@ -139,6 +139,46 @@ lobby show the same character, and the art can be redrawn without changing a gam
 is drawn as the plain character, and an item the script doesn't know is left off, not an
 error.
 
+### A player that moves
+
+`jamma.avatar` is a picture of a player standing still. `jamma.figure(player)` is the same
+player with a body that moves: it walks, jumps, swings and throws, in whatever it is wearing.
+A game still never reads `avatar`, and never draws a limb.
+
+```js
+const figure = jamma.figure(player);
+stage.append(figure.element);
+figure.play('walk');
+await figure.play('jump');
+figure.play('idle');
+```
+
+| Call | Does |
+|---|---|
+| `figure.element` | The element to put on the page. The game places it and sizes it |
+| `figure.play(move, how)` | Starts a move by name, easing into it from whatever the figure was doing. It answers when the move ends, or when another takes its place |
+| `figure.pose(pose, how)` | Holds a pose: a move's name, for where that move comes to rest, or the angles themselves |
+| `figure.at(point)` | Where a point of the body is now, as `{ x, y, turn }` on the figure's own canvas: `hand-left`, `hand-right`, `foot-left`, `foot-right`, `head` or `chest` |
+| `figure.hold(thing)` | Puts something of the game's in a hand, such as a bat, in place of what the player holds. `null` gives it back |
+| `figure.wear(outfit)` | Dresses the figure for this game only, over what the player wears: a team's shirt and cap. The player's own avatar is not changed |
+| `figure.stop()` | Stops it where it is, for a game that is finished with it |
+
+- `how` is optional: `loop` to keep a move going or to play it once, `speed` as a share of
+  its usual speed, `over` for how many milliseconds the ease into it takes, and `then` for the
+  move to go on to when this one ends. A walk loops and a jump plays once, unless `how` says
+  otherwise.
+- The moves every figure knows are `jamma.moves`: among them `idle`, `walk`, `run`, `jump`,
+  `cheer`, `wave`, `flinch`, `slump` and `sit`, and for a ball game `bat`, `swing`, `bunt`,
+  `wind-up`, `pitch`, `throw` and `catch`. `how.hand` is `left` or `right`, for which side
+  bats or throws. `how.slot` is how a pitch is thrown: `over`, `three-quarter` or `sidearm`.
+- A move the script doesn't know leaves the figure as it is, and is not an error. So a game
+  written for a newer arcade still plays on an older one.
+- `outfit` and the angles of a pose are shaped like an avatar and like `figure.pose()`'s own
+  answer, which is how a game learns either without the contract listing every joint.
+- On a device set to reduce motion, a move goes straight to where it comes to rest.
+- `await jamma.avatarUrl(player)` stays a still picture. A game on a canvas that wants a
+  moving player puts `figure.element` over its canvas.
+
 ### Awards
 
 A game gives the player an item for their avatar with `run.award(item)`. The script records it
