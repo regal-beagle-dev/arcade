@@ -535,8 +535,10 @@ name is lowercase letters, digits and hyphens. The whole id is at most 40 charac
 | `body` | The character itself. Its color is the skin |
 | `hair` | A hair style |
 | `face` | An expression: eyes and a mouth |
+| `beard` | A mustache or a beard. Until it is given a color of its own, it is the color of the hair |
 | `top` | A shirt, a robe or a jacket |
 | `bottom` | Trousers, shorts or a skirt |
+| `socks` | Socks, under the shoes |
 | `feet` | Shoes or boots |
 | `head` | A hat, a crown or a helmet |
 | `eyes` | Glasses, goggles or a mask |
@@ -644,7 +646,8 @@ menu link to the players' pages, and the shelf links to the grown-ups'.
   with `PATCH /players/<player>`. A player can wear the free items and the ones they have. The
   rest are shown locked: one a game awards with that game and what for, from its `arcade.json`,
   and one with a cost with its cost. A player with enough points buys it there, after being
-  asked once, because it can't be undone.
+  asked once, because it can't be undone. A hidden item isn't shown at all, except to a player
+  who has it or is wearing it.
 - `/grown-ups` is where a grown-up adjusts the arcade, behind their PIN. See "Grown-ups'
   settings".
 
@@ -655,17 +658,20 @@ menu link to the players' pages, and the shelf links to the grown-ups'.
   "items": [
     { "id": "top.tee", "name": "T-shirt", "cost": 0 },
     { "id": "head.wizard-hat", "name": "Wizard hat", "cost": 100 },
-    { "id": "head.party-hat", "name": "Party hat", "cost": null }
+    { "id": "head.party-hat", "name": "Party hat", "cost": null },
+    { "id": "top.polo", "name": "Polo shirt", "cost": 40, "hidden": true }
   ]
 }
 ```
 
 Each has its `id`, the `name` a player sees, and its `cost` in points. An item that costs 0 is
 free: every player has it from the start. One whose `cost` is `null` can't be bought, only won
-or given. The lobby keeps whatever else it needs to draw one beside those three.
+or given. One that is `hidden` ships out of sight: the dressing room doesn't show it until a
+grown-up says to, so new things can be let out a few at a time. The lobby keeps whatever else
+it needs to draw one beside those.
 
-The list holds each cost as the lobby shipped it. A grown-up can change one, and the dressing
-room then goes by theirs: see "Grown-ups' settings".
+The list holds each cost, and whether each is hidden, as the lobby shipped it. A grown-up can
+change either, and the dressing room then goes by theirs: see "Grown-ups' settings".
 
 ### What a player has
 
@@ -805,11 +811,16 @@ with.
 | `math.clock` | Whether games time the player's answers: `on` or `off` | `on` |
 | `math.choices` | How many answers to choose from: `2`, `3` or `4` | `4` |
 | `cost.<item>`, such as `cost.head.wizard-hat` | What that item costs, from 0 to 10000. 0 makes it free for everyone | Its `cost` in `/avatar/items.json` |
+| `hidden.<item>`, such as `hidden.top.polo` | Whether the dressing room keeps that item out of sight: `yes` or `no` | `yes` if it is `hidden` in `/avatar/items.json`, or else `no` |
 
-- What playing pays and what items cost are for everyone. The math facts are for everyone
-  or for one player, so a six-year-old and a ten-year-old each practice their own.
+- What playing pays, what items cost and which are hidden are for everyone. The math facts
+  are for everyone or for one player, so a six-year-old and a ten-year-old each practice
+  their own.
 - The page offers a cost for each item that has one in the lobby's list. A free item, and
   one that can only be won or given, stay as they are.
+- The page offers to hide or show each item that isn't free from the start. Hiding one
+  takes nothing from a player who has it: they still see it and can still wear it. A game
+  can still award a hidden item, and a grown-up can still give one.
 - A new cost is for whoever buys next. What a player already paid, and already earned,
   doesn't change.
 
