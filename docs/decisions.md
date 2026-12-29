@@ -82,6 +82,12 @@ pull request. If something isn't here, it hasn't been decided: ask.
   player on a team, and one day a player picks their own.
 - **A batter is seen from behind and a pitcher from the front.** So a figure can turn its
   back, and every item that looks different from behind is drawn for that too.
+- **A figure turns.** It faces out of the picture, away, or to either side, and a move can
+  turn its body part of the way. Nobody draws a second character for the side view: the one
+  drawing turns, so a new hat or shirt works from every side the day it is drawn.
+- **Eyes and a nose are the player's own.** The eyes are a slot, `iris`, with a shape and a
+  color, and a nose is a slot. Everybody has both. A face is only what the eyes and the mouth
+  are doing.
 - **A figure shows how it feels.** A move brings its own feeling and a game can set one. It
   goes over the face the player chose and never replaces it.
 - **How tall a player is, is a body.** `body.small`, `body.medium` and `body.round`, the

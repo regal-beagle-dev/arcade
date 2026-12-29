@@ -161,7 +161,7 @@ figure.play('idle');
 | `figure.at(point)` | Where a point of the body is now, as `{ x, y, turn }` on the figure's own canvas: `hand-left`, `hand-right`, `foot-left`, `foot-right`, `head` or `chest` |
 | `figure.hold(thing)` | Puts something of the game's in a hand, such as a bat, in place of what the player holds. `null` gives it back |
 | `figure.wear(outfit)` | Dresses the figure for this game only, over what the player wears: a team's shirt and cap. `null` takes it off. The player's own avatar is not changed |
-| `figure.facing(way)` | `away` turns its back to whoever is looking, for a batter seen from behind. `front` turns it round again |
+| `figure.facing(way)` | Which way it faces: `front`, at whoever is looking; `away`, its back to them, for a batter seen from behind; or `left` or `right`, side on, in profile |
 | `figure.mood(mood)` | How it feels, which shows on its face: `glad`, `sad`, `ouch`, `set` or `wow`. `null` gives the player's own face back |
 | `figure.stop()` | Stops it where it is, for good |
 
@@ -184,6 +184,11 @@ figure.play('idle');
 - A move can have a feeling, which shows on the figure's face for as long as it lasts: a
   cheer is glad, a flinch hurts, a slump is sad. Then the face `figure.mood` set comes back,
   or the player's own. `jamma.moods` lists them.
+- Facing `left` or `right`, a figure does every move turned that way, and a walk or a run
+  goes sideways: the legs swing past each other. So a game that moves a figure across the
+  screen turns it the way it is going.
+- A move can turn the body by itself, whichever way the figure faces: a pitcher winds up
+  side on and unwinds as they throw, and a batter stands half turned and swings through.
 - Seen from behind, a figure has no face, shows the back of its hair, hat and shirt, and
   what its hands do in front of its chest is hidden by its body. Left and right don't
   change: the bat is on the same side of the picture either way.
@@ -598,6 +603,8 @@ name is lowercase letters, digits and hyphens. The whole id is at most 40 charac
 | `body` | The character itself. Its color is the skin |
 | `hair` | A hair style |
 | `face` | An expression: eyes and a mouth |
+| `iris` | The eyes themselves: a shape, and a color. A face shows them wherever its eyes are open |
+| `nose` | A nose, in the player's own skin |
 | `beard` | A mustache or a beard. Until it is given a color of its own, it is the color of the hair |
 | `top` | A shirt, a robe or a jacket |
 | `bottom` | Trousers, shorts or a skirt |
