@@ -74,6 +74,11 @@ pull request. If something isn't here, it hasn't been decided: ask.
   award, and can't be taken back.
 - **Socks are a slot of their own.** They go on under the shoes and under long trousers, so
   whether they show depends on what else is worn, the way it does on a person.
+- **`jamma` moves a player, as well as drawing one.** A game asks for a walk or a swing by
+  name and never touches a limb, so every game gets the same quality of movement, and a new
+  item of clothing moves properly everywhere the day it is drawn.
+- **A game can dress a figure without changing the player.** A team's shirt and cap go on for
+  the game and come off with it. What the player chose in the dressing room is theirs.
 - **A mustache or a beard is a slot of its own, and takes after the hair.** It is drawn in the
   hair's color until the player gives it one, so changing hair color doesn't leave a mustache
   behind.
