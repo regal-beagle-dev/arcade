@@ -159,7 +159,8 @@ figure.play('idle');
 | `figure.play(move, how)` | Starts a move by name, easing into it from whatever the figure was doing. It answers when the move ends, or when another takes its place |
 | `figure.pose(pose, how)` | Holds a pose: a move's name, for where that move comes to rest, or the angles themselves |
 | `figure.at(point)` | Where a point of the body is now, as `{ x, y, turn }` on the figure's own canvas: `hand-left`, `hand-right`, `foot-left`, `foot-right`, `head` or `chest` |
-| `figure.hold(thing)` | Puts something of the game's in a hand, such as a bat, in place of what the player holds. `null` gives it back |
+| `figure.hold(thing)` | Puts something in a hand, in place of what the player holds: one of `jamma.things`, `bat` or `ball`, or something of the game's own. `null` gives the player's back |
+| `figure.glove(on)` | Puts a fielder's glove on the hand that doesn't throw: `true` for leather, or a color. `false` takes it off |
 | `figure.wear(outfit)` | Dresses the figure for this game only, over what the player wears: a team's shirt and cap. `null` takes it off. The player's own avatar is not changed |
 | `figure.facing(way)` | Which way it faces: `front`, at whoever is looking; `away`, its back to them, for a batter seen from behind; or `left` or `right`, side on, in profile |
 | `figure.mood(mood)` | How it feels, which shows on its face: `glad`, `sad`, `ouch`, `set` or `wow`. `null` gives the player's own face back |
@@ -171,9 +172,18 @@ figure.play('idle');
   otherwise.
 - The moves every figure knows are `jamma.moves`: among them `idle`, `walk`, `run`, `jump`,
   `cheer`, `wave`, `flinch`, `slump` and `sit`, and for a ball game `ready`, `bat`, `swing`,
-  `bunt`, `wind-up`, `pitch`, `throw` and `catch`. A pitch starts where the wind-up ends, so
+  `bunt`, `wind-up`, `pitch`, `throw`, `catch`, `catch-high`, `scoop` and `slide`, and for
+  the dugout `clap` and `fist-pump`. A catch is with the glove hand, whether or not it has
+  a glove on: `catch` for a throw, `catch-high` for a ball in the air, `scoop` for one on
+  the ground. Each ends with both hands at the chest, ready to throw. A pitch starts where the wind-up ends, so
   a game can wait there. `how.slot` is how a ball is thrown: `over`, `three-quarter` or
   `sidearm`.
+- `how.when` names what to do at a moment of the move: `{ release() { … } }`. A pitch and
+  a throw have `release`, when the ball leaves the hand. A swing has `contact`. A catch has
+  `caught`. A walk and a run have `step`, each time a foot comes down. A jump has `off` and
+  `land`, a slide `down`, a clap `clap`. A moment comes by the clock, so it is at the same
+  time on a device that reduces motion. With `figure.at`, it is how a game knows when and
+  where its own ball starts.
 - `how.stance` is how a batter stands while they wait, one of `jamma.stances`: `classic`,
   `squat`, `upright`, `open`, `high-hands`, `low-hands`, `lean-back` or `waggle`. A swing
   and a bunt start from it.
