@@ -161,6 +161,8 @@ figure.play('idle');
 | `figure.at(point)` | Where a point of the body is now, as `{ x, y, turn }` on the figure's own canvas: `hand-left`, `hand-right`, `foot-left`, `foot-right`, `head` or `chest` |
 | `figure.hold(thing)` | Puts something of the game's in a hand, such as a bat, in place of what the player holds. `null` gives it back |
 | `figure.wear(outfit)` | Dresses the figure for this game only, over what the player wears: a team's shirt and cap. `null` takes it off. The player's own avatar is not changed |
+| `figure.facing(way)` | `away` turns its back to whoever is looking, for a batter seen from behind. `front` turns it round again |
+| `figure.mood(mood)` | How it feels, which shows on its face: `glad`, `sad`, `ouch`, `set` or `wow`. `null` gives the player's own face back |
 | `figure.stop()` | Stops it where it is, for good |
 
 - `how` is optional: `loop` to keep a move going or to play it once, `speed` as a share of
@@ -172,6 +174,19 @@ figure.play('idle');
   `bunt`, `wind-up`, `pitch`, `throw` and `catch`. A pitch starts where the wind-up ends, so
   a game can wait there. `how.slot` is how a ball is thrown: `over`, `three-quarter` or
   `sidearm`.
+- `how.stance` is how a batter stands while they wait, one of `jamma.stances`: `classic`,
+  `squat`, `upright`, `open`, `high-hands`, `low-hands`, `lean-back` or `waggle`. A swing
+  and a bunt start from it.
+- `how.windup` is what a pitcher does before they throw, one of `jamma.windups`: `classic`,
+  `stretch`, `high-kick`, `twist` or `quick`. Any of them goes with any `slot`.
+- A stance, a wind-up, a slot and a hand are the figure's own. Each stays as it was last said,
+  so a game says them once for a player and then only asks for moves.
+- A move can have a feeling, which shows on the figure's face for as long as it lasts: a
+  cheer is glad, a flinch hurts, a slump is sad. Then the face `figure.mood` set comes back,
+  or the player's own. `jamma.moods` lists them.
+- Seen from behind, a figure has no face, shows the back of its hair, hat and shirt, and
+  what its hands do in front of its chest is hidden by its body. Left and right don't
+  change: the bat is on the same side of the picture either way.
 - `how.hand` is `left` or `right`, for the hand that bats, throws and holds things: the one
   on that side of the picture, as a mirror shows it. It stays the figure's hand until a game
   says otherwise.

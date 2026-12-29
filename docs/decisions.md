@@ -77,6 +77,16 @@ pull request. If something isn't here, it hasn't been decided: ask.
 - **`jamma` moves a player, as well as drawing one.** A game asks for a walk or a swing by
   name and never touches a limb, so every game gets the same quality of movement, and a new
   item of clothing moves properly everywhere the day it is drawn.
+- **A stance and a wind-up are a player's own, picked from a list.** Eight stances and five
+  wind-ups, by name, and any wind-up goes with any arm slot. A game can give one to each
+  player on a team, and one day a player picks their own.
+- **A batter is seen from behind and a pitcher from the front.** So a figure can turn its
+  back, and every item that looks different from behind is drawn for that too.
+- **A figure shows how it feels.** A move brings its own feeling and a game can set one. It
+  goes over the face the player chose and never replaces it.
+- **How tall a player is, is a body.** `body.small`, `body.medium` and `body.round`, the
+  tallest, are items in the body slot like any other. A smaller body has the same head, so
+  every hat and every face still fits.
 - **A game can dress a figure without changing the player.** A team's shirt and cap go on for
   the game and come off with it. What the player chose in the dressing room is theirs.
 - **A mustache or a beard is a slot of its own, and takes after the hair.** It is drawn in the
