@@ -82,6 +82,11 @@ pull request. If something isn't here, it hasn't been decided: ask.
   player on a team, and one day a player picks their own.
 - **A batter is seen from behind and a pitcher from the front.** So a figure can turn its
   back, and every item that looks different from behind is drawn for that too.
+- **The bat, the ball and the glove are the arcade's.** A game can still hand a figure
+  something of its own, but every ball game holds the same bat. A glove is worn for a game,
+  like a team's shirt, and is not something a player buys.
+- **A game doesn't count milliseconds into a move.** It names what to do at a moment of it,
+  such as the ball leaving the hand, so a move can be retimed without breaking a game.
 - **A figure turns.** It faces out of the picture, away, or to either side, and a move can
   turn its body part of the way. Nobody draws a second character for the side view: the one
   drawing turns, so a new hat or shirt works from every side the day it is drawn.
