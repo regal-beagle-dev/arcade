@@ -190,7 +190,9 @@ figure.play('idle');
   where its own ball starts.
 - `how.stance` is how a batter stands while they wait, one of `jamma.stances`: `classic`,
   `squat`, `upright`, `open`, `high-hands`, `low-hands`, `lean-back` or `waggle`. A swing
-  and a bunt start from it.
+  and a bunt start from it. Most are side on to the pitcher, so a batter seen from behind
+  the plate is seen from the side. `open` is turned to face the pitcher, and from behind
+  shows its back.
 - `how.windup` is what a pitcher does before they throw, one of `jamma.windups`: `classic`,
   `stretch`, `high-kick`, `twist` or `quick`. Any of them goes with any `slot`.
 - A stance, a wind-up, a slot and a hand are the figure's own. Each stays as it was last said,
