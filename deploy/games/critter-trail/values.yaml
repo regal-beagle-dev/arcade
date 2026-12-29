@@ -1,0 +1,3 @@
+image:
+  repository: ghcr.io/regal-beagle-dev/critter-trail
+  tag: v1.1.0
