@@ -87,6 +87,9 @@ pull request. If something isn't here, it hasn't been decided: ask.
   like a team's shirt, and is not something a player buys.
 - **A game doesn't count milliseconds into a move.** It names what to do at a moment of it,
   such as the ball leaving the hand, so a move can be retimed without breaking a game.
+- **Left and right are the player's own.** A right-handed kid's figure throws with its right
+  hand, which is on the left of the picture when it faces you. A game says which hand and
+  never works out which side of the screen that is.
 - **A figure turns.** It faces out of the picture, away, or to either side, and a move can
   turn its body part of the way. Nobody draws a second character for the side view: the one
   drawing turns, so a new hat or shirt works from every side the day it is drawn.

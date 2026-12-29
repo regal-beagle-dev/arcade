@@ -158,9 +158,9 @@ figure.play('idle');
 | `figure.element` | The element to put on the page. The game places it and sizes it |
 | `figure.play(move, how)` | Starts a move by name, easing into it from whatever the figure was doing. It answers when the move ends, or when another takes its place |
 | `figure.pose(pose, how)` | Holds a pose: a move's name, for where that move comes to rest, or the angles themselves |
-| `figure.at(point)` | Where a point of the body is now, as `{ x, y, turn }` on the figure's own canvas: `hand-left`, `hand-right`, `foot-left`, `foot-right`, `head` or `chest` |
+| `figure.at(point)` | Where a point of the body is now, as `{ x, y, turn }` on the figure's own canvas: `hand-throwing` and `hand-glove`, whichever side each is on, `hand-left` and `hand-right` for the sides of the picture, `foot-left`, `foot-right`, `head` or `chest` |
 | `figure.hold(thing)` | Puts something in a hand, in place of what the player holds: one of `jamma.things`, `bat` or `ball`, or something of the game's own. `null` gives the player's back |
-| `figure.glove(on)` | Puts a fielder's glove on the hand that doesn't throw: `true` for leather, or a color. `false` takes it off |
+| `figure.glove(on)` | Puts a fielder's glove on the hand that doesn't throw: `true` for a plain leather one, a color, or `{ web, color }`, where `web` is one of `jamma.gloves`: `web`, `h-web` or `cross`. `false` takes it off |
 | `figure.wear(outfit)` | Dresses the figure for this game only, over what the player wears: a team's shirt and cap. `null` takes it off. The player's own avatar is not changed |
 | `figure.facing(way)` | Which way it faces: `front`, at whoever is looking; `away`, its back to them, for a batter seen from behind; or `left` or `right`, side on, in profile |
 | `figure.mood(mood)` | How it feels, which shows on its face: `glad`, `sad`, `ouch`, `set` or `wow`. `null` gives the player's own face back |
@@ -175,7 +175,11 @@ figure.play('idle');
   `bunt`, `wind-up`, `pitch`, `throw`, `catch`, `catch-high`, `scoop` and `slide`, and for
   the dugout `clap` and `fist-pump`. A catch is with the glove hand, whether or not it has
   a glove on: `catch` for a throw, `catch-high` for a ball in the air, `scoop` for one on
-  the ground. Each ends with both hands at the chest, ready to throw. A pitch starts where the wind-up ends, so
+  the ground. Each ends with both hands at the chest, ready to throw. A `dive` is laid
+  right out for a ball out of reach, and stays down.
+- `how.to` is `left` or `right`, for the side of the picture the ball is to, in a `scoop`
+  or a `dive`. To the glove's own side it is an open reach, and to the other a backhand.
+  Without it a scoop is straight down in front, and a dive is to the glove's side. A pitch starts where the wind-up ends, so
   a game can wait there. `how.slot` is how a ball is thrown: `over`, `three-quarter` or
   `sidearm`.
 - `how.when` names what to do at a moment of the move: `{ release() { … } }`. A pitch and
@@ -186,7 +190,9 @@ figure.play('idle');
   where its own ball starts.
 - `how.stance` is how a batter stands while they wait, one of `jamma.stances`: `classic`,
   `squat`, `upright`, `open`, `high-hands`, `low-hands`, `lean-back` or `waggle`. A swing
-  and a bunt start from it.
+  and a bunt start from it. Most are side on to the pitcher, so a batter seen from behind
+  the plate is seen from the side. `open` is turned to face the pitcher, and from behind
+  shows its back.
 - `how.windup` is what a pitcher does before they throw, one of `jamma.windups`: `classic`,
   `stretch`, `high-kick`, `twist` or `quick`. Any of them goes with any `slot`.
 - A stance, a wind-up, a slot and a hand are the figure's own. Each stays as it was last said,
@@ -194,6 +200,8 @@ figure.play('idle');
 - A move can have a feeling, which shows on the figure's face for as long as it lasts: a
   cheer is glad, a flinch hurts, a slump is sad. Then the face `figure.mood` set comes back,
   or the player's own. `jamma.moods` lists them.
+- A glove, like a stance, is a player's own: its web and its color are for a game to keep
+  for each player and put on their figure.
 - Facing `left` or `right`, a figure does every move turned that way, and a walk or a run
   goes sideways: the legs swing past each other. So a game that moves a figure across the
   screen turns it the way it is going.
@@ -202,9 +210,11 @@ figure.play('idle');
 - Seen from behind, a figure has no face, shows the back of its hair, hat and shirt, and
   what its hands do in front of its chest is hidden by its body. Left and right don't
   change: the bat is on the same side of the picture either way.
-- `how.hand` is `left` or `right`, for the hand that bats, throws and holds things: the one
-  on that side of the picture, as a mirror shows it. It stays the figure's hand until a game
-  says otherwise.
+- `how.hand` is `left` or `right`: the player's own hand, the one they bat and throw with.
+  A right-hander who faces you has the ball on the left of the picture and the glove on the
+  right, as a person standing in front of you would, and seen from behind it is the other
+  way round. It stays the figure's hand until a game says otherwise. What a player holds of
+  their own stays in the hand their picture shows it in.
 - What a game gives `figure.hold` is an SVG element, or the text of one, drawn upright with
   the grip at `0,0`. In a move that uses both hands, the other hand takes hold of it too.
 - A move the script doesn't know leaves the figure as it is, and is not an error. So a game
