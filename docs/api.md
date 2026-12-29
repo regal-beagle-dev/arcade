@@ -259,12 +259,29 @@ const question = run?.ask({ ...asked, seconds: 9 });
   set them, then everyone's, then the arcade's defaults. Like `jamma.settings()`, it answers
   from the device's copy when the API is slow or away. Ask as a round starts, not once.
 - **`math.skills`** lists the skills that are on for that player, in the order to offer them,
-  each with the `name` and `sign` a player sees. A game offers only these. If a grown-up has
-  turned every skill off, all of them are listed, so a game always has something to ask.
+  each with the `name` and `sign` a player sees. A game offers only these, and `math.ask`
+  gives `null` for any other. If a grown-up has turned every skill off, the four that ship
+  on are listed, so a game always has something to ask.
 - **`math.ask(skill)`** makes one question at once, with nothing to wait for: the `skill`, the
-  `question` as the player sees it, four `choices` in a mixed order, and the `correct` one.
-  It is the shape `run.ask` takes. `math.ask(skill, { choices: 3 })` gives another number of
-  choices, from 2 to 4. A skill `jamma` doesn't know gives `null`.
+  `question` as the player sees it, the `choices` in a mixed order, and the `correct` one.
+  It is the shape `run.ask` takes. A skill `jamma` doesn't know gives `null`.
+- **How many choices** is the player's own setting, from 2 to 4. `math.ask(skill, { choices:
+  3 })` asks for fewer, and never gets more than the player's.
+- **A game can narrow a question, never widen it.** `math.ask('math.add', { upTo: 10 })` keeps
+  the sum within 10, and `math.ask('math.multiply', { tables: [5, 10] })` asks only those
+  tables. Both are cut down to the player's own facts first: a player set to sums up to 5 is
+  asked within 5, and one who has none of those tables gets `null`. So a game can tell which
+  of its own challenges a player is ready for.
+- **Every question comes with the words to say**, as `say`: `3 plus 4`, `9 take away 4`,
+  `7 times 8`, `12 divided by 3`, `How many?`. `math.say(asked)` speaks them aloud in the
+  browser's own voice when a grown-up has turned that on for the player, and does nothing
+  when they haven't. A game calls it as it shows the question.
+- **A counting question** is `math.count`. Its `question` is that many dots, such as
+  `● ● ● ●`, so a game that only shows text still works, and its `count` is the number, for a
+  game that draws its own things to count.
+- **`math.clock`** is `false` when a grown-up has turned the clock off for the player. A game
+  with a timer then gives that player all the time they need, and leaves `seconds` off
+  `run.ask`, so no bonus for speed is paid.
 - **The wrong answers are real mistakes**: one more or one less, the next number in the times
   table, the sum where the product was asked for. So what a player picks by mistake says what
   they are mixing up.
@@ -500,7 +517,8 @@ ones that fit.
 
 ### Skills
 
-A skill is a subject and a name: `math.add`, `math.subtract`, `math.multiply`, `math.divide`.
+A skill is a subject and a name: `math.count`, `math.add`, `math.subtract`, `math.multiply`,
+`math.divide`.
 
 Another subject starts the same way, such as `spelling.` or `geography.`. The API takes any
 skill and keeps no list, so this list is how games agree: a new skill goes here before a game
@@ -778,9 +796,14 @@ with.
 | `points.first-try`, `points.later-try`, `points.win` | What playing pays, from 0 to 100. See "Points" | 2, 1 and 5 |
 | `points.wins-a-day` | How many wins are paid for in a player's day in each game, from 0 to 20 | 3 |
 | `points.seconds-a-bonus` | How many seconds left earn one more point for a fast answer, from 0 to 60. 0 pays no bonus | 10 |
+| `math.count` | Whether counting is asked: `on` or `off` | `off` |
+| `math.count.up-to` | The most things to count: `5`, `10` or `20` | `10` |
 | `math.add`, `math.subtract`, `math.multiply`, `math.divide` | Whether that skill is asked: `on` or `off` | `on` |
-| `math.add.up-to`, `math.subtract.up-to` | The largest number in a sum or a take-away: `10`, `20`, `50` or `100` | `20` |
+| `math.add.up-to`, `math.subtract.up-to` | The largest number in a sum or a take-away: `5`, `10`, `20`, `50` or `100` | `20` |
 | `math.multiply.tables`, `math.divide.tables` | Which times tables are asked: several of `1` to `12` | `1` to `10` |
+| `math.aloud` | Whether questions are read aloud: `on` or `off` | `off` |
+| `math.clock` | Whether games time the player's answers: `on` or `off` | `on` |
+| `math.choices` | How many answers to choose from: `2`, `3` or `4` | `4` |
 | `cost.<item>`, such as `cost.head.wizard-hat` | What that item costs, from 0 to 10000. 0 makes it free for everyone | Its `cost` in `/avatar/items.json` |
 
 - What playing pays and what items cost are for everyone. The math facts are for everyone
