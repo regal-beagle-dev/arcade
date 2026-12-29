@@ -74,6 +74,9 @@ pull request. If something isn't here, it hasn't been decided: ask.
   award, and can't be taken back.
 - **Socks are a slot of their own.** They go on under the shoes and under long trousers, so
   whether they show depends on what else is worn, the way it does on a person.
+- **A mustache or a beard is a slot of its own, and takes after the hair.** It is drawn in the
+  hair's color until the player gives it one, so changing hair color doesn't leave a mustache
+  behind.
 - **A new item can ship hidden, and a grown-up lets it out.** New clothes arrive with a
   release, and a grown-up chooses when each one appears in the dressing room. Hiding is only
   about what is offered: a player who has a hidden item keeps it and still sees it.

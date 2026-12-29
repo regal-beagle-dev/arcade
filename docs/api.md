@@ -535,6 +535,7 @@ name is lowercase letters, digits and hyphens. The whole id is at most 40 charac
 | `body` | The character itself. Its color is the skin |
 | `hair` | A hair style |
 | `face` | An expression: eyes and a mouth |
+| `beard` | A mustache or a beard. Until it is given a color of its own, it is the color of the hair |
 | `top` | A shirt, a robe or a jacket |
 | `bottom` | Trousers, shorts or a skirt |
 | `socks` | Socks, under the shoes |
