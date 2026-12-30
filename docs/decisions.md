@@ -98,9 +98,14 @@ pull request. If something isn't here, it hasn't been decided: ask.
   are doing.
 - **A figure shows how it feels.** A move brings its own feeling and a game can set one. It
   goes over the face the player chose and never replaces it.
-- **How tall a player is, is a body.** `body.small`, `body.medium` and `body.round`, the
-  tallest, are items in the body slot like any other. A smaller body has the same head, so
-  every hat and every face still fits.
+- **How tall and how wide a player is, are numbers on their body.** A body has `tall` and
+  `wide`, in percent, and the dressing room has a slider for each. Whatever the size, the
+  head is the same, so every hat and every face still fits. `body.medium` and `body.small`
+  were the first way to be smaller, at 90 and 80. They are still drawn that size for
+  whoever wears one, and are no longer offered.
+- **Children choose among children's heights, and a grown-up's is behind the PIN.** So a
+  parent stands over the kids in a game, and no kid makes themselves the tallest. Width has
+  no lock.
 - **A game can dress a figure without changing the player.** A team's shirt and cap go on for
   the game and come off with it. What the player chose in the dressing room is theirs.
 - **A mustache or a beard is a slot of its own, and takes after the hair.** It is drawn in the
