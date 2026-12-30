@@ -139,6 +139,10 @@ lobby show the same character, and the art can be redrawn without changing a gam
 is drawn as the plain character, and an item the script doesn't know is left off, not an
 error.
 
+A player has a height and a width of their own, described under "Avatars", and both calls
+draw them. A picture always fits: a player too tall for it is drawn smaller, all of them, to
+fit inside.
+
 ### A player that moves
 
 `jamma.avatar` is a picture of a player standing still. `jamma.figure(player)` is the same
@@ -223,6 +227,12 @@ figure.play('idle');
   answer, which is how a game learns either without the contract listing every joint.
 - On a device set to reduce motion, a figure doesn't glide: a move is the one pose that
   tells what it is, held for as long as the move lasts. So a game's timing is the same there.
+- A figure is the player's own size. Its canvas is the size it always is, and a player who
+  is 100 tall stands as high on it as ever, so two figures drawn the same size stand
+  side by side at their real heights: a grown-up over a child. A player taller than 125 has
+  their head above the top of the element, by up to a tenth of its height at 140, and a hat
+  goes higher. A game leaves that room and doesn't clip the element. `figure.at` answers
+  where a taller or wider player's hands really are.
 - A game that is finished with a figure calls `figure.stop()`, or it goes on drawing.
 - `await jamma.avatarUrl(player)` stays a still picture. A game on a canvas that wants a
   moving player puts `figure.element` over its canvas.
@@ -703,7 +713,7 @@ An avatar says what a player wears: one item in a slot, and a color where the pl
 
 ```json
 {
-  "body": { "item": "body.round", "color": "#c98a5e" },
+  "body": { "item": "body.round", "color": "#c98a5e", "tall": 90, "wide": 115 },
   "hair": { "item": "hair.curly", "color": "#4a2f1b" },
   "top": { "item": "top.tee", "color": "#d62828" },
   "head": { "item": "head.wizard-hat", "color": "#6a3fa0" },
@@ -718,8 +728,15 @@ An avatar says what a player wears: one item in a slot, and a color where the pl
   `hand.oak-staff`.
 - A `color` is `#` and six hex digits, such as `#6a3fa0`. The lobby offers a set to pick from,
   and any color is taken. Without one, the item keeps the colors it was drawn in.
+- **The `body` says how big the player is**, with `tall` and `wide`: each a whole number of
+  percent, from 50 to 200. `tall` is how tall the body is under the head. `wide` is how wide
+  it is for its height, so 100 is the same build at any height and more is chunkier. Either
+  left out is 100. Only `body` takes them.
+- The head is the size it always is, with its face, hair and hat, so everything still fits.
+  Clothes are the size of the body, and what a hand holds is the size it was drawn.
 - A slot with no `item`, an `item` that isn't shaped like an id or doesn't start with its slot,
-  a `color` that isn't six hex digits, or more than 20 slots is a 422.
+  a `color` that isn't six hex digits, a `tall` or a `wide` that isn't a whole number from 50
+  to 200 or is in a slot other than `body`, or more than 20 slots is a 422.
 - The API checks the shape and nothing more. It keeps no list of items, and doesn't check that
   a player has what they wear: the lobby only offers what they have.
 
@@ -732,7 +749,12 @@ menu link to the players' pages, and the shelf links to the grown-ups'.
   hair and a face. Anyone at home can add one. The lobby sends the browser's time zone with a
   new player.
 - `/players/<player>` is that player's dressing room. It shows the items in the lobby's list,
-  slot by slot, and the player wears one by picking it. Every change is saved as it is made,
+  slot by slot, and the player wears one by picking it. The body has two sliders in place of
+  items: how tall, from 80 to 100, with Small, Middle and Tall marked at 80, 90 and 100,
+  and how wide, from 85 to 135. Past Tall is for grown-ups. The lobby asks for a PIN with
+  `POST /pin` before it lets the slider go on to 140, and a player taller than 100 can only
+  be made a different height after a PIN. As with items, the API checks the shape and the
+  lobby does the offering. Every change is saved as it is made,
   with `PATCH /players/<player>`. A player can wear the free items and the ones they have. The
   rest are shown locked: one a game awards with that game and what for, from its `arcade.json`,
   and one with a cost with its cost. A player with enough points buys it there, after being
