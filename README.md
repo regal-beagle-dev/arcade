@@ -82,6 +82,7 @@ conduit                 Synced        Healthy
 game-catch-the-answer   Synced        Healthy
 game-critter-trail      Synced        Healthy
 game-keepy-uppy         Synced        Healthy
+game-sandlot            Synced        Healthy
 game-tic-tac-toe        Synced        Healthy
 lobby                   Synced        Healthy
 ```
