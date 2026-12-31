@@ -182,8 +182,10 @@ figure.play('idle');
   it has a glove on: `catch` for a throw, `catch-high` for a ball in the air, `scoop` for
   one on the ground, and `reach` for a throw taken at a base at full stretch, with a long
   step toward it and the other foot left behind on the base. Each ends with both hands at
-  the chest, ready to throw. A `dive` is laid right out for a ball out of reach, and stays
-  down.
+  the chest, ready to throw. A `dive` is laid right out for a ball out of reach: it leaves
+  the ground, comes down most of its own length to one side of where it stood, which is
+  outside its element, and stays down. `get-up` is back on the feet after a dive or a
+  `slide`: on to hands and knees over where it stood, whatever it was lying in, and then up.
 - `how.to` is `left` or `right`, for the side of the picture the ball is to, in a `scoop`,
   a `dive` or a `reach`. To the glove's own side it is an open reach, and to the other a
   backhand, or for a `reach` a turn to face the throw. Without it a scoop is straight down
@@ -213,7 +215,11 @@ figure.play('idle');
   for each player and put on their figure.
 - Facing `left` or `right`, a figure does every move turned that way, and a walk or a run
   goes sideways: the legs swing past each other. So a game that moves a figure across the
-  screen turns it the way it is going.
+  screen turns it the way it is going. A `throw` goes that way too: the arm goes back
+  behind the body, the glove points where the ball is to go, and the figure steps into it.
+  It is the hand that throws whichever way the figure faces, so for a right-hander it is
+  the nearer arm facing the right of the picture and the further one facing the left. A
+  game that wants a ball thrown across the screen turns its figure and asks for a `throw`.
 - A move can turn the body by itself, whichever way the figure faces: a pitcher winds up
   side on and unwinds as they throw, and a batter stands half turned and swings through.
 - Seen from behind, a figure has no face, shows the back of its hair, hat and shirt, and
