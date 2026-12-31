@@ -176,20 +176,24 @@ figure.play('idle');
   otherwise.
 - The moves every figure knows are `jamma.moves`: among them `idle`, `walk`, `run`, `jump`,
   `cheer`, `wave`, `flinch`, `slump` and `sit`, and for a ball game `ready`, `bat`, `swing`,
-  `bunt`, `wind-up`, `pitch`, `throw`, `catch`, `catch-high`, `scoop` and `slide`, and for
-  the dugout `clap` and `fist-pump`. A catch is with the glove hand, whether or not it has
-  a glove on: `catch` for a throw, `catch-high` for a ball in the air, `scoop` for one on
-  the ground. Each ends with both hands at the chest, ready to throw. A `dive` is laid
-  right out for a ball out of reach, and stays down.
-- `how.to` is `left` or `right`, for the side of the picture the ball is to, in a `scoop`
-  or a `dive`. To the glove's own side it is an open reach, and to the other a backhand.
-  Without it a scoop is straight down in front, and a dive is to the glove's side. A pitch starts where the wind-up ends, so
+  `bunt`, `wind-up`, `pitch`, `throw`, `catch`, `catch-high`, `scoop`, `reach` and `slide`,
+  and for the dugout `clap`, `fist-pump` and `high-five`. A catch is with the glove hand, whether or not
+  it has a glove on: `catch` for a throw, `catch-high` for a ball in the air, `scoop` for
+  one on the ground, and `reach` for a throw taken at a base at full stretch, with a long
+  step toward it and the other foot left behind on the base. Each ends with both hands at
+  the chest, ready to throw. A `dive` is laid right out for a ball out of reach, and stays
+  down.
+- `how.to` is `left` or `right`, for the side of the picture the ball is to, in a `scoop`,
+  a `dive` or a `reach`. To the glove's own side it is an open reach, and to the other a
+  backhand, or for a `reach` a turn to face the throw. Without it a scoop is straight down
+  in front, and a dive and a reach are to the glove's side. A `high-five` takes it too, for
+  the side of the picture the other player is on, and without it is to the right. A pitch starts where the wind-up ends, so
   a game can wait there. `how.slot` is how a ball is thrown: `over`, `three-quarter` or
   `sidearm`.
 - `how.when` names what to do at a moment of the move: `{ release() { … } }`. A pitch and
   a throw have `release`, when the ball leaves the hand. A swing has `contact`. A catch has
   `caught`. A walk and a run have `step`, each time a foot comes down. A jump has `off` and
-  `land`, a slide `down`, a clap `clap`. A moment comes by the clock, so it is at the same
+  `land`, a slide `down`, a clap and a high five `clap`. A moment comes by the clock, so it is at the same
   time on a device that reduces motion. With `figure.at`, it is how a game knows when and
   where its own ball starts.
 - `how.stance` is how a batter stands while they wait, one of `jamma.stances`: `classic`,
