@@ -104,6 +104,10 @@ pull request. If something isn't here, it hasn't been decided: ask.
   head is the same, so every hat and every face still fits. `body.medium` and `body.small`
   were the first way to be smaller, at 90 and 80. They are still drawn that size for
   whoever wears one, and are no longer offered.
+- **A player's number is on their body too.** It is the one they like on a shirt, from 0 to
+  99, and a top that has a number shows it. It is theirs in every game, so a game only
+  makes one up for a player who has none, or for somebody who isn't a player at all, and
+  says so with the top it puts on them.
 - **Children choose among children's heights, and a grown-up's is behind the PIN.** So a
   parent stands over the kids in a game, and no kid makes themselves the tallest. Width has
   no lock.

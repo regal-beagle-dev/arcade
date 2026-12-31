@@ -166,7 +166,7 @@ figure.play('idle');
 | `figure.at(point)` | Where a point of the body is now, as `{ x, y, turn }` on the figure's own canvas: `hand-throwing` and `hand-glove`, whichever side each is on, `hand-left` and `hand-right` for the sides of the picture, `foot-left`, `foot-right`, `head` or `chest` |
 | `figure.hold(thing)` | Puts something in a hand, in place of what the player holds: one of `jamma.things`, `bat` or `ball`, or something of the game's own. `null` gives the player's back |
 | `figure.glove(on)` | Puts a fielder's glove on the hand that doesn't throw: `true` for a plain leather one, a color, or `{ web, color }`, where `web` is one of `jamma.gloves`: `web`, `h-web` or `cross`. `false` takes it off |
-| `figure.wear(outfit)` | Dresses the figure for this game only, over what the player wears: a team's shirt and cap. `null` takes it off. The player's own avatar is not changed |
+| `figure.wear(outfit)` | Dresses the figure for this game only, over what the player wears: a team's shirt and cap. `null` takes it off. The player's own avatar is not changed. A top can come with a `number` of its own, from 0 to 99, which it shows in place of the player's |
 | `figure.facing(way)` | Which way it faces: `front`, at whoever is looking; `away`, its back to them, for a batter seen from behind; or `left` or `right`, side on, in profile |
 | `figure.mood(mood)` | How it feels, which shows on its face: `glad`, `sad`, `ouch`, `set` or `wow`. `null` gives the player's own face back |
 | `figure.stop()` | Stops it where it is, for good |
@@ -718,7 +718,7 @@ An avatar says what a player wears: one item in a slot, and a color where the pl
 
 ```json
 {
-  "body": { "item": "body.round", "color": "#c98a5e", "tall": 90, "wide": 115 },
+  "body": { "item": "body.round", "color": "#c98a5e", "tall": 90, "wide": 115, "number": 12 },
   "hair": { "item": "hair.curly", "color": "#4a2f1b" },
   "top": { "item": "top.tee", "color": "#d62828" },
   "head": { "item": "head.wizard-hat", "color": "#6a3fa0" },
@@ -739,9 +739,13 @@ An avatar says what a player wears: one item in a slot, and a color where the pl
   left out is 100. Only `body` takes them.
 - The head is the size it always is, with its face, hair and hat, so everything still fits.
   Clothes are the size of the body, and what a hand holds is the size it was drawn.
+- **The `body` says what number the player likes on a shirt**, with `number`: a whole number
+  from 0 to 99. Left out, they have none. Only `body` takes it. A top with a number on it,
+  such as a jersey, shows the player's, front and back, and is plain for a player with none.
 - A slot with no `item`, an `item` that isn't shaped like an id or doesn't start with its slot,
   a `color` that isn't six hex digits, a `tall` or a `wide` that isn't a whole number from 50
-  to 200 or is in a slot other than `body`, or more than 20 slots is a 422.
+  to 200 or is in a slot other than `body`, a `number` that isn't a whole number from 0 to 99
+  or is in a slot other than `body`, or more than 20 slots is a 422.
 - The API checks the shape and nothing more. It keeps no list of items, and doesn't check that
   a player has what they wear: the lobby only offers what they have.
 
@@ -758,7 +762,8 @@ menu link to the players' pages, and the shelf links to the grown-ups'.
   items: how tall, from 80 to 100, with Small, Middle and Tall marked at 80, 90 and 100,
   and how wide, from 85 to 135. Past Tall is for grown-ups. The lobby asks for a PIN with
   `POST /pin` before it lets the slider go on to 140, and a player taller than 100 can only
-  be made a different height after a PIN. As with items, the API checks the shape and the
+  be made a different height after a PIN. The body also has the player's number to pick,
+  from 0 to 99, or none. As with items, the API checks the shape and the
   lobby does the offering. Every change is saved as it is made,
   with `PATCH /players/<player>`. A player can wear the free items and the ones they have. The
   rest are shown locked: one a game awards with that game and what for, from its `arcade.json`,
