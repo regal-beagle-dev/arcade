@@ -107,11 +107,12 @@ still pick themselves offline. Without `jamma`, a game skips the menu and plays 
 
 ### Light and dark
 
-The arcade is light or dark as the device is set, and a switch on the lobby's shelf changes it
-for that device. `jamma` carries the choice into every game: when someone has chosen, it sets
-`data-look` to `light` or `dark` on the page's root element. When nobody has, it sets nothing.
+The arcade is light, however the device is set, and a switch on the lobby's shelf makes it
+dark for that device, or light again. `jamma` carries the look into every game: it sets
+`data-look` to `light` or `dark` on the page's root element, on every page.
 
-So a game's style sheet has both looks, in three steps:
+A game's style sheet has both looks, in three steps. The middle one is for the game opened by
+itself, with no `jamma` to say, where it follows the device:
 
 ```css
 :root { /* light */ }
