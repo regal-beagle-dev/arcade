@@ -178,7 +178,8 @@ figure.play('idle');
 - The moves every figure knows are `jamma.moves`: among them `idle`, `walk`, `run`, `jump`,
   `cheer`, `wave`, `flinch`, `slump` and `sit`, and for a ball game `ready`, `bat`, `swing`,
   `bunt`, `wind-up`, `pitch`, `throw`, `catch`, `catch-high`, `scoop`, `reach` and `slide`,
-  and for the dugout `clap`, `fist-pump` and `high-five`. A catch is with the glove hand, whether or not
+  and for the dugout `clap`, `fist-pump`, `high-five` and `dance`, which goes on until a
+  game asks for something else. A catch is with the glove hand, whether or not
   it has a glove on: `catch` for a throw, `catch-high` for a ball in the air, `scoop` for
   one on the ground, and `reach` for a throw taken at a base at full stretch, with a long
   step toward it and the other foot left behind on the base. Each ends with both hands at
