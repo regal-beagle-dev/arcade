@@ -417,6 +417,12 @@ Which facts are asked is under "Grown-ups' settings".
   copy, so a save made with no connection still loads. With a copy on the device it waits
   five seconds for the API before going with the copy. With none, it waits for the API's
   answer rather than guess that there is no save.
+- **`jamma.loadFor(player)` reads what this game kept for somebody else**: anyone from
+  `jamma.players()`. It is for a game that puts a brother or a sister on the player's side
+  as they made themselves. It answers the way `jamma.load()` does, and with `null` for
+  somebody who has no save. A game can only read it: `jamma.save` is always for the player
+  whose turn it is. An arcade from before this has no `loadFor`, so a game asks whether it
+  is there before it calls it.
 
 ### Keeping the data safe
 
