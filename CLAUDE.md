@@ -67,6 +67,17 @@ A release reaches the arcade when this repository names it. That is one line:
 2. **Open a pull request that changes that one line**, on a branch named for it, such as
    `crr/sandlot-1.2.3`, called "Moves Sandlot to v1.2.3". Say what the release has in it,
    with a link to its pull request, and what to look at once it is out.
+
+   Make the branch in a worktree of your own, and leave the checkout beside you as it
+   is. More than one agent pins from that checkout, and one that switches its branch
+   pulls it out from under another:
+
+   ```sh
+   git -C ../arcade fetch origin
+   git -C ../arcade worktree add /tmp/arcade-sandlot-1.2.3 -b crr/sandlot-1.2.3 origin/main
+   # change the line there, commit, push and open the pull request, and then
+   git -C ../arcade worktree remove /tmp/arcade-sandlot-1.2.3
+   ```
 3. **Both checks pass**, `games` and `lobby`.
 4. **It is merged**, and that is the deploy. Argo CD has it running within a few minutes.
 
